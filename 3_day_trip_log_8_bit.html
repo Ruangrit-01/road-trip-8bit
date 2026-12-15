@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3-Day Trip Log 8-Bit | สระบุรี ➔ ประจวบฯ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #14111f;
+      --panel: #221d33;
+      --panel-2: #2d2642;
+      --border: #f4e8c1;
+      --accent: #ff6b9d;
+      --accent-2: #4ecdc4;
+      --gold: #ffd166;
+      --text: #fff9ec;
+      --muted: #b8aed1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Noto Sans Thai', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', 'Noto Sans Thai', monospace;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      box-shadow: 0 5px 0 #090710;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 8px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .day-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 #090710;
+      padding: 7px 11px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: transform 0.06s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #090710;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #191424;
+    }
+
+    .btn.teal {
+      background: var(--accent-2);
+      color: #111822;
+    }
+
+    .btn.danger {
+      background: #e63946;
+      color: #fff;
+    }
+
+    /* Stage */
+    .stage-box {
+      position: relative;
+      background: #1a2436;
+      border: 3px solid var(--border);
+      box-shadow: 0 6px 0 #090710;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    canvas#stage {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 7.5;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: rgba(20, 17, 31, 0.85);
+      border: 2px solid var(--border);
+      padding: 5px 10px;
+      font-size: 12px;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 6px;
+    }
+
+    .toast-banner {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(25, 20, 36, 0.96);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 5;
+      border-radius: 6px;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+    }
+
+    /* Controls Bar under stage */
+    .scene-bar {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      box-shadow: 0 4px 0 #090710;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-radius: 8px;
+    }
+
+    .scene-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      canvas#stage {
+        aspect-ratio: 16 / 9.5;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      box-shadow: 0 5px 0 #090710;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-radius: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 2px dashed rgba(244, 232, 193, 0.25);
+      padding-bottom: 6px;
+    }
+
+    .note-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #141020;
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      outline: none;
+      border-radius: 6px;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-2);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .act-btn {
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 #090710;
+      color: var(--text);
+      padding: 9px 8px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-radius: 6px;
+      transition: transform 0.06s ease;
+    }
+
+    .act-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #090710;
+    }
+
+    .act-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .act-count {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .act-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Timeline */
+    .timeline {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      background: #181326;
+      border-left: 4px solid var(--accent-2);
+      padding: 7px 10px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-radius: 4px;
+    }
+
+    .log-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .log-msg {
+      font-weight: 600;
+    }
+
+    .log-note {
+      font-size: 12px;
+      color: var(--gold);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      box-shadow: 0 8px 0 #090710;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      background: var(--panel-2);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 8px;
+    }
+
+    .ach-item {
+      border: 2px solid #473d66;
+      background: #171224;
+      padding: 9px 10px;
+      opacity: 0.65;
+      border-radius: 6px;
+    }
+
+    .ach-item.unlocked {
+      border-color: var(--gold);
+      background: #272038;
+      opacity: 1;
+    }
+
+    .ach-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    .ach-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .receipt-box {
+      background: #fffdf7;
+      color: #1b1824;
+      border: 3px dashed #1b1824;
+      padding: 16px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      border-radius: 6px;
+    }
+
+    .receipt-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 17px;
+      border-bottom: 2px dashed #1b1824;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 3px 0;
+    }
+
+    .spinner-result {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+      padding: 16px;
+      background: #151021;
+      border: 2px solid var(--accent-2);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-title pixel-font">3-DAY TRIP LOG // SARABURI ➔ PRACHUAP</div>
+        <div class="brand-sub">คุณลุงพูดน้อย & คุณหนูขี้บ่นน่ารัก • กดจิ้มได้ทั้งทริป</div>
+      </div>
+      <div class="day-tabs">
+        <button class="btn day-btn active" data-day="1">Day 1</button>
+        <button class="btn day-btn" data-day="2">Day 2</button>
+        <button class="btn day-btn" data-day="3">Day 3</button>
+      </div>
+      <div class="scene-group">
+        <button class="btn gold" id="openAchBtn">🏆 ภารกิจ (<span id="achCountText">0/24</span>)</button>
+        <button class="btn teal" id="openReceiptBtn">🧾 ใบเสร็จทริป</button>
+      </div>
+    </div>
+
+    <!-- Stage -->
+    <div class="stage-box">
+      <canvas id="stage" width="640" height="300"></canvas>
+      <div class="hud-overlay">
+        <div class="hud-pill">
+          <span>📍 <strong id="sceneLabel">ถนนลงใต้</strong></span>
+          <span>•</span>
+          <span id="timeLabel">บ่าย</span>
+        </div>
+        <div class="hud-pill">
+          <span>บันทึกทั้งหมด: <strong id="totalLogsText">0</strong></span>
+          <span>•</span>
+          <button id="soundToggleBtn" style="background:none;border:none;color:var(--gold);font-weight:700;cursor:pointer;">🔊 เสียงเปิด</button>
+        </div>
+      </div>
+      <div class="toast-banner" id="toastBanner"></div>
+    </div>
+
+    <!-- Scene & Companion Bar -->
+    <div class="scene-bar">
+      <div class="scene-group">
+        <button class="btn" id="toggleSceneModeBtn">🌊 สลับฉาก: ถนน / ทะเล</button>
+        <button class="btn" id="cycleTimeBtn">🌅 เปลี่ยนเวลา</button>
+        <button class="btn" id="openWheelBtn">🎰 สุ่มกิน/แวะ</button>
+      </div>
+      <div class="scene-group">
+        <button class="btn" id="togglePetBtn">🐾 เพิ่ม/ถอดสัตว์เลี้ยง</button>
+        <button class="btn" id="renamePetBtn">🏷️ ชื่อสัตว์เลี้ยง</button>
+        <button class="btn danger" id="resetBtn">รีเซ็ต</button>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid-2">
+      <!-- Left: Quick Actions & Note -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎮 จิ้มบันทึกโมเมนต์ (เลือกวันที่ด้านบนก่อนได้)</span>
+          <span style="font-size:12px;color:var(--muted);">แตะตัวละครบนจอเพื่อคุยได้</span>
+        </div>
+
+        <div class="note-row">
+          <input type="text" id="noteInput" maxlength="80" placeholder="พิมพ์โน้ตสั้นๆ แนบได้ (เช่น กาแฟร้านปั๊ม / ถึงที่พักแล้ว)..." />
+        </div>
+
+        <div class="action-grid" id="actionGrid"></div>
+      </div>
+
+      <!-- Right: Timeline -->
+      <div class="card">
+        <div class="card-title">
+          <span>📜 ไทม์ไลน์ความทรงจำ</span>
+          <span id="filterDayLabel" style="font-size:12px;color:var(--accent-2);">กำลังดู: Day 1</span>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements Modal -->
+  <div class="modal-backdrop" id="achModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>🏆 รายการภารกิจ & ฉายา (24 ภารกิจ)</span>
+        <button class="btn" data-close="achModal">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="ach-grid" id="achList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wheel Modal -->
+  <div class="modal-backdrop" id="wheelModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <span>🎰 สุ่ม "กินอะไรดี? / แวะไหนดี?"</span>
+        <button class="btn" data-close="wheelModal">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="spinner-result" id="wheelResult">กดสุ่มเลย คุณลุงรออยู่</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn gold" id="spinFoodBtn">🍜 สุ่มของกิน</button>
+          <button class="btn teal" id="spinStopBtn">⛽ สุ่มจุดแวะ/กิจกรรม</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Pet Modal (Custom dialog without prompt()) -->
+  <div class="modal-backdrop" id="renameModal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-header">
+        <span>🏷️ ตั้งชื่อสัตว์เลี้ยงเพื่อนร่วมทาง</span>
+        <button class="btn" data-close="renameModal">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="petNameInput" maxlength="16" placeholder="พิมพ์ชื่อน้อง..." />
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" data-close="renameModal">ยกเลิก</button>
+          <button class="btn teal" id="savePetNameBtn">บันทึกชื่อ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal (Custom dialog without confirm()) -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-header">
+        <span>⚠️ ยืนยันการรีเซ็ตข้อมูล</span>
+        <button class="btn" data-close="resetModal">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:14px;">ล้างข้อมูลบันทึกและภารกิจทั้งหมดของทริปนี้ใช่ไหมครับ?</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" data-close="resetModal">ยกเลิก</button>
+          <button class="btn danger" id="confirmResetBtn">ยืนยันรีเซ็ต</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <span>🧾 ใบเสร็จสรุปทริป 3 วัน</span>
+        <button class="btn" data-close="receiptModal">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-box" id="receiptContent"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn teal" id="saveReceiptPngBtn">💾 บันทึกรูป PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'trip_log_8bit_saraburi_prachuap_v1';
+
+    const TIMES = ['morning', 'afternoon', 'evening', 'night'];
+    const TIME_NAMES = {
+      morning: 'เช้า',
+      afternoon: 'บ่าย',
+      evening: 'เย็น',
+      night: 'กลางคืน'
+    };
+
+    const PET_TYPES = ['cat', 'dog', 'rabbit'];
+    const PET_NAMES_DEFAULT = { cat: 'น้องเหมียว', dog: 'น้องหมา', rabbit: 'น้องต่าย' };
+
+    const ACTIONS = [
+      { id: 'drive', icon: '🚗', label: 'ขับรถ 1 ชม.', sub: 'ล้อหมุนลงใต้', msgUncle: 'อืม... ขับต่อ', msgGirl: 'ถึงยังอะ?' },
+      { id: 'coffee', icon: '☕', label: 'เติมคาเฟอีน', sub: 'แก้ง่วงคุณลุง', msgUncle: '...ขมดี', msgGirl: 'ขอหวานน้อยนะ' },
+      { id: 'food', icon: '🍜', label: 'กินของอร่อย', sub: 'มื้อเด็ด/ของกิน', msgUncle: 'อ่ะ กินสิ', msgGirl: 'อร่อยอ่ะ!' },
+      { id: 'restroom', icon: '🚻', label: 'เข้าห้องน้ำ', sub: 'แวะปั๊ม/จุดพัก', msgUncle: 'รอหน้าห้องน้ำ', msgGirl: 'แป๊บนึงนะ!' },
+      { id: 'photo', icon: '📸', label: 'แชะภาพ', sub: 'ถ่ายรูปให้คุณหนู', msgUncle: 'นิ่งๆ นะ', msgGirl: 'รูปนี้สวย!' },
+      { id: 'sea', icon: '🌊', label: 'เดินเล่นริมทะเล', sub: 'รับลมประจวบฯ', msgUncle: 'ลมแรงนะ', msgGirl: 'น้ำใสมาก!' },
+      { id: 'hotel', icon: '🏨', label: 'ถึงที่พักแล้ว', sub: 'เช็กอินพักผ่อน', msgUncle: 'ถึงแล้ว พักได้', msgGirl: 'เย้ ถึงห้องแล้ว!' },
+      { id: 'sleep', icon: '💤', label: 'งีบหลับ', sub: 'โหมดหลับบนรถ', msgUncle: 'หลับไปเลย', msgGirl: 'Zzz...' },
+      { id: 'sing', icon: '🎵', label: 'ร้องเพลง', sub: 'เปิดเพลงในรถ', msgUncle: '...ฮัมเบาๆ', msgGirl: 'เพลงนี้ชอบ!' },
+      { id: 'sweet', icon: '💕', label: 'โมเมนต์น่ารัก', sub: 'แอบตามใจกัน', msgUncle: 'เออๆ ตามใจ', msgGirl: 'คุณลุงน่ารักนะ' }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_log', title: '🏁 ล้อหมุนออกจากสระบุรี', desc: 'กดบันทึกกิจกรรมแรกของทริป', check: s => s.logs.length >= 1 },
+      { id: 'drive_5', title: '🛣️ ผู้พิชิตทางไกล 300+ กม.', desc: 'กด "ขับรถ 1 ชม." ครบ 5 ครั้ง', check: s => countAct(s, 'drive') >= 5 },
+      { id: 'rama2_note', title: '🚧 ผู้รอดชีวิตจากเส้นทางลงใต้', desc: 'พิมพ์โน้ตสั้นๆ แนบบันทึกอย่างน้อย 1 ครั้ง', check: s => s.logs.some(l => l.note && l.note.trim().length > 0) },
+      { id: 'sleep_3', title: '🛌 เจ้าหญิงนิทราบนเบาะข้าง', desc: 'กด "งีบหลับ" ครบ 3 ครั้ง', check: s => countAct(s, 'sleep') >= 3 },
+      { id: 'sing_3', title: '🎤 คอนเสิร์ตเคลื่อนที่', desc: 'กด "ร้องเพลง" ครบ 3 ครั้ง', check: s => countAct(s, 'sing') >= 3 },
+      { id: 'hotel_1', title: '🏨 เช็กอินถึงที่พักแล้ว!', desc: 'กด "ถึงที่พักแล้ว" อย่างน้อย 1 ครั้ง', check: s => countAct(s, 'hotel') >= 1 },
+      { id: 'coffee_3', title: '☕ นักล่าคาเฟอีน', desc: 'กด "เติมคาเฟอีน" ครบ 3 แก้ว', check: s => countAct(s, 'coffee') >= 3 },
+      { id: 'coffee_6', title: '☕⚡ โอเวอร์โหลดคาเฟอีน', desc: 'กด "เติมคาเฟอีน" ครบ 6 แก้ว', check: s => countAct(s, 'coffee') >= 6 },
+      { id: 'wc_5', title: '🚻 ผู้พิชิตห้องน้ำทุกปั๊ม', desc: 'กด "เข้าห้องน้ำ" ครบ 5 ครั้ง', check: s => countAct(s, 'restroom') >= 5 },
+      { id: 'wc_10', title: '🚻👑 ราชันย์แห่งจุดพักรถ', desc: 'กด "เข้าห้องน้ำ" ครบ 10 ครั้ง', check: s => countAct(s, 'restroom') >= 10 },
+      { id: 'food_5', title: '🦐 บุกถิ่นซีฟู้ด & ของอร่อย', desc: 'กด "กินของอร่อย" ครบ 5 ครั้ง', check: s => countAct(s, 'food') >= 5 },
+      { id: 'food_8', title: '🍍 สายกินไม่ยั้งเมืองชายทะเล', desc: 'กด "กินของอร่อย" ครบ 8 ครั้ง', check: s => countAct(s, 'food') >= 8 },
+      { id: 'wheel_3', title: '🎰 เชื่อใจวงล้อ', desc: 'กดใช้วงล้อสุ่มครบ 3 ครั้ง', check: s => (s.wheelSpins || 0) >= 3 },
+      { id: 'sea_1', title: '🌊 สวัสดีทะเลประจวบฯ', desc: 'กด "เดินเล่นริมทะเล" ครั้งแรก', check: s => countAct(s, 'sea') >= 1 },
+      { id: 'photo_5', title: '📸 ตากล้องส่วนตัวของคุณหนู', desc: 'กด "แชะภาพ" ครบ 5 ครั้ง', check: s => countAct(s, 'photo') >= 5 },
+      { id: 'photo_12', title: '📸🔥 ชัตเตอร์รัวไม่ยั้ง', desc: 'กด "แชะภาพ" ครบ 12 ครั้ง', check: s => countAct(s, 'photo') >= 12 },
+      { id: 'evening_vibe', title: '🌅 บรรยากาศยามเย็นริมทาง', desc: 'สลับฉากเป็นช่วง "เย็น" อย่างน้อย 1 ครั้ง', check: s => !!s.visitedEvening },
+      { id: 'tap_uncle_10', title: '💬 คุณลุงพูดน้อยแต่ตามใจ', desc: 'แตะตัวละครคุณลุงบนจอครบ 10 ครั้ง', check: s => (s.tapUncle || 0) >= 10 },
+      { id: 'tap_girl_10', title: '👑 เอาใจคุณหนูสำเร็จ', desc: 'แตะตัวละครคุณหนูบนจอครบ 10 ครั้ง', check: s => (s.tapGirl || 0) >= 10 },
+      { id: 'sweet_5', title: '💕 โมเมนต์แอบน่ารัก', desc: 'กด "โมเมนต์น่ารัก" ครบ 5 ครั้ง', check: s => countAct(s, 'sweet') >= 5 },
+      { id: 'pet_added', title: '🐾 มีเพื่อนร่วมทางสี่ขา', desc: 'เปิดใช้งานตัวละครสัตว์เลี้ยงบนจอ', check: s => !!s.pet.enabled },
+      { id: 'tap_pet_8', title: '🐾💖 ขวัญใจประจำรถ', desc: 'แตะเล่นกับตัวละครสัตว์เลี้ยงครบ 8 ครั้ง', check: s => (s.tapPet || 0) >= 8 },
+      { id: 'all_3_days', title: '📅 ครบเครื่องเรื่อง 3 วัน', desc: 'มีบันทึกครบทั้ง Day 1, Day 2 และ Day 3', check: s => [1, 2, 3].every(d => s.logs.some(l => l.day === d)) },
+      { id: 'logs_30', title: '🏆 นักบันทึกในตำนาน', desc: 'กดบันทึกกิจกรรมรวมกันครบ 30 ครั้ง', check: s => s.logs.length >= 30 }
+    ];
+
+    const FOOD_IDEAS = [
+      'อาหารทะเลสดๆ ริมหาด', 'ก๋วยเตี๋ยว/ข้าวราดแกงข้างทาง', 'กาแฟเย็น/อเมริกาโน่แก้ง่วง',
+      'ผลไม้ตามฤดูกาล/สับปะรดหวานฉ่ำ', 'ขนมปังปิ้ง/ของว่างรองท้อง', 'หมูกระทะ/ปิ้งย่างมื้อเย็น'
+    ];
+
+    const STOP_IDEAS = [
+      'แวะปั๊มเข้าห้องน้ำ + ยืดเส้นยืดสาย', 'จอดถ่ายรูปวิวสวยๆ', 'เปิดเพลงร้องในรถแก้เบื่อ',
+      'แวะซื้อน้ำเย็นตุนไว้ในรถ', 'เช็กอินที่พักแล้วนอนพักเอาแรง'
+    ];
+
+    function countAct(state, actId) {
+      return state.logs.filter(l => l.actId === actId).length;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        currentDay: 1,
+        sceneMode: 'road',
+        timeOfDay: 'afternoon',
+        sound: true,
+        logs: [],
+        unlockedAch: [],
+        wheelSpins: 0,
+        visitedEvening: false,
+        tapUncle: 0,
+        tapGirl: 0,
+        tapPet: 0,
+        pet: {
+          enabled: true,
+          type: 'cat',
+          name: 'น้องเหมียว'
+        }
+      };
+    }
+
+    let state = loadState();
+    let bubble = { text: 'ไปกันเถอะ!', timer: 140, x: 320, y: 150 };
+    let tick = 0;
+
+    // 8-bit Web Audio Synth
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.09, type = 'square') {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function setBubble(text, x, y) {
+      bubble = { text, timer: 140, x, y };
+    }
+
+    function checkAchievements() {
+      let newlyUnlocked = false;
+      for (const ach of ACHIEVEMENTS) {
+        if (!state.unlockedAch.includes(ach.id) && ach.check(state)) {
+          state.unlockedAch.push(ach.id);
+          newlyUnlocked = true;
+          playTone(784, 0.14, 'square');
+          setTimeout(() => playTone(1046, 0.18, 'square'), 120);
+          showToast(`🏆 ปลดล็อก: ${ach.title}`);
+        }
+      }
+      if (newlyUnlocked) saveState();
+      document.getElementById('achCountText').textContent = `${state.unlockedAch.length}/${ACHIEVEMENTS.length}`;
+    }
+
+    function addLog(act) {
+      const noteInput = document.getElementById('noteInput');
+      const note = noteInput.value.trim();
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+      state.logs.unshift({
+        id: Date.now() + Math.random(),
+        day: state.currentDay,
+        actId: act.id,
+        icon: act.icon,
+        label: act.label,
+        timeStr,
+        note
+      });
+
+      if (act.id === 'sea') state.sceneMode = 'sea';
+      if (act.id === 'drive') state.sceneMode = 'road';
+
+      noteInput.value = '';
+      playTone(620, 0.08, 'square');
+      setBubble(`${act.msgGirl} / ${act.msgUncle}`, 320, 145);
+      saveState();
+      checkAchievements();
+      renderAll();
+    }
+
+    function renderActions() {
+      const grid = document.getElementById('actionGrid');
+      grid.innerHTML = '';
+      for (const act of ACTIONS) {
+        const cnt = countAct(state, act.id);
+        const btn = document.createElement('button');
+        btn.className = 'act-btn';
+        btn.innerHTML = `
+          <div class="act-top">
+            <span>${act.icon} ${act.label}</span>
+            <span class="act-count">${cnt}</span>
+          </div>
+          <div class="act-sub">${act.sub}</div>
+        `;
+        btn.addEventListener('click', () => addLog(act));
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById('timeline');
+      const filtered = state.logs.filter(l => l.day === state.currentDay);
+      document.getElementById('filterDayLabel').textContent = `กำลังดู: Day ${state.currentDay} (${filtered.length} รายการ)`;
+      document.getElementById('totalLogsText').textContent = state.logs.length;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:14px;text-align:center;">ยังไม่มีบันทึกใน Day ${state.currentDay} — กดปุ่มฝั่งซ้ายเพื่อเริ่มเก็บโมเมนต์ได้เลย!</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => `
+        <div class="log-item">
+          <div class="log-meta">
+            <span>Day ${item.day} • ${item.timeStr}</span>
+            <span>${item.icon}</span>
+          </div>
+          <div class="log-msg">${item.icon} ${item.label}</div>
+          ${item.note ? `<div class="log-note">📝 "${escapeHtml(item.note)}"</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderAchievementsModal() {
+      const wrap = document.getElementById('achList');
+      wrap.innerHTML = ACHIEVEMENTS.map(a => {
+        const ok = state.unlockedAch.includes(a.id);
+        return `
+          <div class="ach-item ${ok ? 'unlocked' : ''}">
+            <div class="ach-title">${ok ? '✅' : '🔒'} ${a.title}</div>
+            <div class="ach-desc">${a.desc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReceipt() {
+      const box = document.getElementById('receiptContent');
+      const petLine = state.pet.enabled
+        ? `${state.pet.name} (${PET_NAMES_DEFAULT[state.pet.type]})`
+        : 'ไม่มี (ไปกัน 2 คน)';
+
+      box.innerHTML = `
+        <div class="receipt-title">🧾 ใบเสร็จความทรงจำ 3 วัน<br><span style="font-size:12px;font-weight:400;">สระบุรี ➔ ประจวบคีรีขันธ์</span></div>
+        <div class="receipt-row"><span>คู่เดินทาง</span><strong>คุณลุง & คุณหนู</strong></div>
+        <div class="receipt-row"><span>เพื่อนร่วมทาง</span><strong>${escapeHtml(petLine)}</strong></div>
+        <div class="receipt-row"><span>บันทึกทั้งหมด</span><strong>${state.logs.length} ครั้ง</strong></div>
+        <div class="receipt-row"><span>ขับรถสะสม</span><strong>${countAct(state, 'drive')} ชม.</strong></div>
+        <div class="receipt-row"><span>กาแฟ / ของกิน / ห้องน้ำ</span><strong>${countAct(state, 'coffee')} / ${countAct(state, 'food')} / ${countAct(state, 'restroom')}</strong></div>
+        <div class="receipt-row"><span>ภารกิจที่ปลดล็อก</span><strong>${state.unlockedAch.length} / ${ACHIEVEMENTS.length}</strong></div>
+        <div style="border-top:2px dashed #1b1824;margin-top:10px;padding-top:8px;font-size:12px;text-align:center;">
+          ขอบคุณที่เดินทางมาด้วยกันนะ 🌴✨
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      document.querySelectorAll('.day-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.day) === state.currentDay);
+      });
+      document.getElementById('sceneLabel').textContent = state.sceneMode === 'sea' ? 'ทะเลประจวบฯ' : 'ถนนลงใต้';
+      document.getElementById('timeLabel').textContent = TIME_NAMES[state.timeOfDay];
+      document.getElementById('soundToggleBtn').textContent = state.sound ? '🔊 เสียงเปิด' : '🔇 เสียงปิด';
+      document.getElementById('achCountText').textContent = `${state.unlockedAch.length}/${ACHIEVEMENTS.length}`;
+      renderActions();
+      renderTimeline();
+    }
+
+    // 8-Bit Canvas Drawing
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    const SKY_COLORS = {
+      morning: '#74c0fc',
+      afternoon: '#4dabf7',
+      evening: '#f783ac',
+      night: '#181c3a'
+    };
+
+    function drawPixelRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawPalmTree(x, y) {
+      // Trunk
+      drawPixelRect(x, y - 56, 8, 56, '#7f4f24');
+      drawPixelRect(x + 2, y - 40, 4, 6, '#582f0e');
+      drawPixelRect(x + 2, y - 22, 4, 6, '#582f0e');
+      // Leaves
+      drawPixelRect(x - 22, y - 62, 52, 8, '#2b9348');
+      drawPixelRect(x - 16, y - 70, 40, 8, '#55a630');
+      drawPixelRect(x - 26, y - 54, 12, 6, '#2b9348');
+      drawPixelRect(x + 22, y - 54, 12, 6, '#2b9348');
+    }
+
+    function drawCharacter(x, y, role, bob) {
+      const py = y + bob;
+      if (role === 'uncle') {
+        drawPixelRect(x - 10, py - 34, 20, 14, '#343a40');
+        drawPixelRect(x - 8, py - 46, 16, 12, '#f1c27d');
+        drawPixelRect(x - 8, py - 48, 16, 4, '#495057');
+        drawPixelRect(x - 4, py - 41, 2, 2, '#111');
+        drawPixelRect(x + 3, py - 41, 2, 2, '#111');
+        drawPixelRect(x - 8, py - 20, 7, 14, '#1d3557');
+        drawPixelRect(x + 1, py - 20, 7, 14, '#1d3557');
+      } else {
+        drawPixelRect(x - 10, py - 33, 20, 15, '#ff758f');
+        drawPixelRect(x - 8, py - 45, 16, 12, '#ffdbac');
+        drawPixelRect(x - 9, py - 48, 18, 5, '#5c3a21');
+        drawPixelRect(x - 4, py - 40, 2, 3, '#111');
+        drawPixelRect(x + 3, py - 40, 2, 3, '#111');
+        drawPixelRect(x - 7, py - 18, 5, 12, '#ffdbac');
+        drawPixelRect(x + 2, py - 18, 5, 12, '#ffdbac');
+      }
+    }
+
+    function drawPet(x, y, bob) {
+      if (!state.pet.enabled) return;
+      const py = y + bob;
+      const color = state.pet.type === 'cat' ? '#ffa94d' : state.pet.type === 'dog' ? '#d9a066' : '#f8f9fa';
+      drawPixelRect(x - 7, py - 16, 14, 10, color);
+      drawPixelRect(x - 6, py - 24, 12, 8, color);
+      drawPixelRect(x - 6, py - 28, 3, 4, color);
+      drawPixelRect(x + 3, py - 28, 3, 4, color);
+      drawPixelRect(x - 3, py - 21, 2, 2, '#111');
+      drawPixelRect(x + 2, py - 21, 2, 2, '#111');
+    }
+
+    function drawStage() {
+      tick++;
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Sky
+      drawPixelRect(0, 0, W, H, SKY_COLORS[state.timeOfDay] || '#4dabf7');
+
+      // Night stars
+      if (state.timeOfDay === 'night') {
+        for (let i = 0; i < 18; i++) {
+          const sx = (i * 73 + 29) % W;
+          const sy = (i * 37 + 19) % 130;
+          if ((tick + i * 7) % 50 < 38) {
+            drawPixelRect(sx, sy, 3, 3, '#fff9ec');
+          }
+        }
+      }
+
+      // Clouds
+      const cloudOffset = (tick * 0.4) % (W + 120);
+      drawPixelRect(W - cloudOffset, 35, 48, 12, '#ffffff');
+      drawPixelRect(W - cloudOffset + 10, 29, 28, 8, '#ffffff');
+
+      if (state.sceneMode === 'sea') {
+        drawPixelRect(0, 145, W, 65, '#1c7ed6');
+        const waveShift = Math.sin(tick * 0.08) * 6;
+        drawPixelRect(0, 195 + waveShift, W, 12, '#a5d8ff');
+        drawPixelRect(0, 205, W, 95, '#f4d58d');
+        drawPalmTree(115, 222);
+        drawPalmTree(525, 225);
+      } else {
+        drawPixelRect(0, 155, W, 55, '#51cf66');
+        drawPixelRect(0, 205, W, 95, '#495057');
+        const stripeX = (tick * 4) % 60;
+        for (let sx = -60; sx < W + 60; sx += 60) {
+          drawPixelRect(sx - stripeX, 248, 30, 6, '#ffd43b');
+        }
+      }
+
+      const bob1 = Math.round(Math.sin(tick * 0.12) * 2);
+      const bob2 = Math.round(Math.cos(tick * 0.12) * 2);
+      const bob3 = Math.round(Math.sin(tick * 0.18) * 3);
+
+      const baseY = state.sceneMode === 'sea' ? 245 : 238;
+      drawCharacter(230, baseY, 'uncle', bob1);
+      drawCharacter(320, baseY, 'girl', bob2);
+      drawPet(405, baseY, bob3);
+
+      // Speech Bubble
+      if (bubble.timer > 0) {
+        bubble.timer--;
+        const bw = Math.min(280, Math.max(130, bubble.text.length * 8 + 24));
+        const bx = Math.max(12, Math.min(W - bw - 12, bubble.x - bw / 2));
+        const by = Math.max(46, bubble.y - 72);
+        drawPixelRect(bx, by, bw, 28, '#fff9ec');
+        drawPixelRect(bx, by, bw, 3, '#14111f');
+        drawPixelRect(bx, by + 25, bw, 3, '#14111f');
+        ctx.fillStyle = '#14111f';
+        ctx.font = 'bold 13px "Noto Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(bubble.text, bx + bw / 2, by + 18);
+      }
+
+      requestAnimationFrame(drawStage);
+    }
+
+    // Canvas Tap Interactions
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const clickX = (e.clientX - rect.left) * scaleX;
+
+      if (clickX < 275) {
+        state.tapUncle = (state.tapUncle || 0) + 1;
+        const lines = ['อืม...', 'ขับต่อนะ', 'หิวก็บอก', 'ถึงประจวบฯ แล้วค่อยพัก'];
+        setBubble(lines[state.tapUncle % lines.length], 230, 150);
+        playTone(330, 0.08, 'triangle');
+      } else if (clickX < 365 || !state.pet.enabled) {
+        state.tapGirl = (state.tapGirl || 0) + 1;
+        const lines = ['เมื่อไหร่จะถึง?', 'แวะถ่ายรูปหน่อย!', 'เปิดแอร์อีกนิดสิ', 'หิวแล้วนะคุณลุง'];
+        setBubble(lines[state.tapGirl % lines.length], 320, 150);
+        playTone(660, 0.08, 'square');
+      } else {
+        state.tapPet = (state.tapPet || 0) + 1;
+        const lines = [`${state.pet.name} กระดิกหาง!`, 'เมี๊ยว/โฮ่ง!', 'ขอขนมหน่อย~'];
+        setBubble(lines[state.tapPet % lines.length], 405, 165);
+        playTone(880, 0.07, 'sine');
+      }
+
+      saveState();
+      checkAchievements();
+    });
+
+    // Controls
+    document.querySelectorAll('.day-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.currentDay = Number(btn.dataset.day);
+        saveState();
+        renderAll();
+      });
+    });
+
+    document.getElementById('toggleSceneModeBtn').addEventListener('click', () => {
+      state.sceneMode = state.sceneMode === 'road' ? 'sea' : 'road';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('cycleTimeBtn').addEventListener('click', () => {
+      const idx = TIMES.indexOf(state.timeOfDay);
+      state.timeOfDay = TIMES[(idx + 1) % TIMES.length];
+      if (state.timeOfDay === 'evening') state.visitedEvening = true;
+      saveState();
+      checkAchievements();
+      renderAll();
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.sound = !state.sound;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('togglePetBtn').addEventListener('click', () => {
+      state.pet.enabled = !state.pet.enabled;
+      if (state.pet.enabled) {
+        const nextIdx = (PET_TYPES.indexOf(state.pet.type) + 1) % PET_TYPES.length;
+        state.pet.type = PET_TYPES[nextIdx];
+        state.pet.name = PET_NAMES_DEFAULT[state.pet.type];
+      }
+      saveState();
+      checkAchievements();
+      showToast(state.pet.enabled ? `เพิ่มเพื่อนร่วมทาง: ${state.pet.name}` : 'ถอดสัตว์เลี้ยงออกแล้ว');
+    });
+
+    document.getElementById('renamePetBtn').addEventListener('click', () => {
+      document.getElementById('petNameInput').value = state.pet.name;
+      openModal('renameModal');
+    });
+
+    document.getElementById('savePetNameBtn').addEventListener('click', () => {
+      const nextName = document.getElementById('petNameInput').value.trim();
+      if (nextName) {
+        state.pet.name = nextName.slice(0, 16);
+        state.pet.enabled = true;
+        saveState();
+        checkAchievements();
+        showToast(`เปลี่ยนชื่อเป็น ${state.pet.name} แล้ว!`);
+      }
+      document.getElementById('renameModal').classList.remove('open');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      openModal('resetModal');
+    });
+
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderAll();
+      document.getElementById('resetModal').classList.remove('open');
+      showToast('รีเซ็ตข้อมูลเรียบร้อย');
+    });
+
+    // Modals
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.remove('open');
+      });
+    });
+
+    document.getElementById('openAchBtn').addEventListener('click', () => {
+      renderAchievementsModal();
+      openModal('achModal');
+    });
+
+    document.getElementById('openWheelBtn').addEventListener('click', () => {
+      openModal('wheelModal');
+    });
+
+    function spinWheel(arr) {
+      state.wheelSpins = (state.wheelSpins || 0) + 1;
+      const pick = arr[Math.floor(Math.random() * arr.length)];
+      document.getElementById('wheelResult').textContent = `✨ ${pick}`;
+      playTone(740, 0.1, 'square');
+      saveState();
+      checkAchievements();
+    }
+
+    document.getElementById('spinFoodBtn').addEventListener('click', () => spinWheel(FOOD_IDEAS));
+    document.getElementById('spinStopBtn').addEventListener('click', () => spinWheel(STOP_IDEAS));
+
+    document.getElementById('openReceiptBtn').addEventListener('click', () => {
+      renderReceipt();
+      openModal('receiptModal');
+    });
+
+    document.getElementById('saveReceiptPngBtn').addEventListener('click', () => {
+      const rCanvas = document.createElement('canvas');
+      rCanvas.width = 480;
+      rCanvas.height = 520;
+      const rCtx = rCanvas.getContext('2d');
+      rCtx.fillStyle = '#fffdf7';
+      rCtx.fillRect(0, 0, rCanvas.width, rCanvas.height);
+      rCtx.fillStyle = '#1b1824';
+      rCtx.font = 'bold 20px "Noto Sans Thai", sans-serif';
+      rCtx.fillText('ใบเสร็จความทรงจำ 3 วัน', 120, 48);
+      rCtx.font = '15px "Noto Sans Thai", sans-serif';
+      rCtx.fillText('เส้นทาง: สระบุรี ➔ ประจวบคีรีขันธ์', 95, 76);
+
+      const petLine = state.pet.enabled ? `${state.pet.name} (${PET_NAMES_DEFAULT[state.pet.type]})` : 'ไม่มี';
+      const lines = [
+        `คู่เดินทาง: คุณลุง & คุณหนู`,
+        `เพื่อนร่วมทาง: ${petLine}`,
+        `จำนวนบันทึกทั้งหมด: ${state.logs.length} ครั้ง`,
+        `ขับรถสะสม: ${countAct(state, 'drive')} ชม.`,
+        `เติมคาเฟอีน: ${countAct(state, 'coffee')} แก้ว`,
+        `กินของอร่อย: ${countAct(state, 'food')} ครั้ง`,
+        `เข้าห้องน้ำ: ${countAct(state, 'restroom')} ครั้ง`,
+        `ภารกิจที่ปลดล็อก: ${state.unlockedAch.length} / ${ACHIEVEMENTS.length}`
+      ];
+      lines.forEach((txt, idx) => {
+        rCtx.fillText(txt, 40, 130 + idx * 38);
+      });
+
+      const link = document.createElement('a');
+      link.download = 'trip-receipt-3days.png';
+      link.href = rCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Init
+    window.onload = function () {
+      checkAchievements();
+      renderAll();
+      drawStage();
+    };
+  </script>
+</body>
+</html>

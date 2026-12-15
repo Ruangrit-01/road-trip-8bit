@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14111f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Road Trip 8-Bit | สระบุรี ➜ ประจวบฯ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#14111f;color:#fff9ec;font-family:Mitr,'Noto Sans Thai',Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+input,select{-webkit-user-select:text;user-select:text;font-family:inherit}
+.pix{font-family:'Press Start 2P',monospace}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+#hud{display:flex;align-items:center;padding:6px 6px;background:#221d33;border-bottom:3px solid #f4e8c1;flex-shrink:0}
+.pill{display:flex;align-items:center;background:#14111f;border:2px solid #f4e8c1;border-radius:6px;padding:3px 8px;font-size:16px;margin:0 4px;white-space:nowrap;height:34px}
+.pill b{font-weight:600;margin-left:4px}
+#route{flex:1;position:relative;height:38px;margin:0 10px;min-width:120px}
+#routeLine{position:absolute;left:0;right:0;top:6px;height:10px;background:#3b3355;border:2px solid #f4e8c1;border-radius:5px;overflow:hidden}
+#routeFill{height:100%;width:0;background:#4ecdc4;background:linear-gradient(90deg,#4ecdc4,#ffd166)}
+.dot{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;background:#14111f;border:2px solid #f4e8c1;border-radius:3px}
+.dot.on{background:#ffd166}
+#routeCar{position:absolute;top:-6px;width:28px;margin-left:-14px;text-align:center;font-size:20px;line-height:20px}
+#routeCar span{display:inline-block;-webkit-transform:scaleX(-1);transform:scaleX(-1)}
+#routeLbl{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:13px;color:#d9cff2;white-space:nowrap;overflow:hidden}
+#moodBox{width:64px;height:10px;background:#3b3355;border:2px solid #f4e8c1;border-radius:4px;margin-left:6px;overflow:hidden}
+#moodBar{height:100%;width:50%;background:#ff70a6}
+#stageWrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0b0915;min-height:0}
+#stage{display:block;image-rendering:pixelated;image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;touch-action:none;cursor:pointer}
+#toast{position:absolute;top:8px;left:50%;max-width:92%;-webkit-transform:translate(-50%,-120px);transform:translate(-50%,-120px);transition:transform .3s;-webkit-transition:-webkit-transform .3s;background:#191424;border:3px solid #ffd166;color:#ffd166;padding:6px 14px;border-radius:8px;font-size:16px;font-weight:600;text-align:center;pointer-events:none;z-index:5;box-shadow:0 4px 0 #090710}
+#toast.show{-webkit-transform:translate(-50%,0);transform:translate(-50%,0)}
+#bar{display:flex;background:#221d33;border-top:3px solid #f4e8c1;padding:6px 3px;flex-shrink:0}
+#bar button{flex:1;margin:0 3px;position:relative}
+.btn{background:#2d2642;color:#fff9ec;border:2px solid #f4e8c1;box-shadow:0 4px 0 #090710;padding:8px 10px;font-family:inherit;font-weight:600;font-size:16px;border-radius:8px;cursor:pointer;outline:none}
+.btn:active{-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:0 1px 0 #090710}
+.btn.gold{background:#ffd166;color:#191424}
+.btn.teal{background:#4ecdc4;color:#111822}
+.btn.pink{background:#ff70a6;color:#fff}
+.btn.red{background:#e63946;color:#fff}
+.btn[disabled]{opacity:.45}
+.badge{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff4d6d;color:#fff;font-size:12px;line-height:18px;border:2px solid #fff;display:none}
+.badge.on{display:block}
+/* modal */
+#modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,6,16,.72);display:none;align-items:center;justify-content:center;z-index:20}
+#modal.open{display:flex}
+.panel{width:94%;max-width:760px;max-height:92%;display:flex;flex-direction:column;background:#221d33;border:3px solid #f4e8c1;border-radius:12px;box-shadow:0 8px 0 #090710;-webkit-animation:pop .22s;animation:pop .22s}
+@-webkit-keyframes pop{from{-webkit-transform:scale(.85);opacity:0}to{-webkit-transform:scale(1);opacity:1}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#2d2642;border-bottom:3px solid #f4e8c1;border-radius:9px 9px 0 0;font-size:19px;font-weight:600;color:#ffd166;flex-shrink:0}
+.pb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.row{display:flex;align-items:center;background:#2d2642;border:2px solid #473d66;border-radius:10px;padding:8px;margin-bottom:8px}
+.row .ic{font-size:30px;width:50px;text-align:center;flex-shrink:0}
+.row .info{flex:1;padding-right:8px}
+.row .nm{font-weight:600;font-size:17px}
+.row .ds{font-size:13px;color:#b8aed1}
+.row .buy{min-width:118px}
+.lv{display:inline-block;background:#14111f;color:#ffd166;border-radius:4px;padding:0 6px;font-size:13px;margin-left:6px}
+.grid{display:flex;flex-wrap:wrap;margin:-4px}
+.cell{width:-webkit-calc(50% - 8px);width:calc(50% - 8px);margin:4px;background:#171224;border:2px solid #473d66;border-radius:8px;padding:8px;opacity:.6}
+.cell.on{opacity:1;border-color:#ffd166;background:#2a2240}
+.cell .t{font-weight:600;font-size:15px;color:#ffd166}
+.cell .d{font-size:12px;color:#b8aed1}
+.g4 .cell{width:-webkit-calc(25% - 8px);width:calc(25% - 8px);text-align:center;padding:6px 4px}
+.g4 .cell .e{font-size:32px;line-height:40px}
+.g4 .cell .t{font-size:12px;color:#fff9ec}
+.sec{font-weight:600;color:#4ecdc4;margin:12px 0 8px;font-size:16px}
+.choice{display:block;width:100%;text-align:left;margin-bottom:10px;font-size:17px;padding:12px}
+.choice small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.card{background:#fff7e6;color:#2b2140;border:4px solid #ff70a6;border-radius:14px;padding:22px 18px;font-size:22px;font-weight:600;text-align:center;line-height:1.5;margin-bottom:12px;box-shadow:0 6px 0 #c9184a}
+.card .n{font-size:13px;color:#c9184a;margin-bottom:6px}
+.center{text-align:center}
+.flexc{display:flex;justify-content:center;flex-wrap:wrap}
+.flexc .btn{margin:4px}
+.receipt{background:#fffdf7;color:#1b1824;border:3px dashed #1b1824;border-radius:8px;padding:14px;margin-bottom:10px}
+.receipt .rt{text-align:center;font-weight:600;font-size:19px;border-bottom:2px dashed #1b1824;padding-bottom:8px;margin-bottom:8px}
+.rr{display:flex;justify-content:space-between;font-size:15px;padding:2px 0}
+.set{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #473d66;font-size:16px}
+.set input[type=text],.set select{background:#141020;border:2px solid #f4e8c1;color:#fff9ec;padding:6px 8px;border-radius:6px;font-size:16px;width:170px}
+.tog{min-width:90px}
+.carpick{display:inline-block;width:70px;margin:4px;padding:6px 2px;text-align:center;border:2px solid #473d66;border-radius:8px;background:#171224;font-size:12px;vertical-align:top}
+.carpick.sel{border-color:#ffd166;background:#2a2240}
+.carpick.lock{opacity:.4}
+.carpick canvas{display:block;margin:0 auto 4px;image-rendering:pixelated}
+.logtop{display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
+.logtop>div{margin:2px 0}
+.lbl{font-size:13px;color:#b8aed1;margin-right:4px}
+.btn.sm{font-size:14px;padding:5px 9px;margin:2px;box-shadow:0 3px 0 #090710}
+#logNote{width:100%;background:#141020;border:2px solid #f4e8c1;color:#fff9ec;padding:8px 10px;border-radius:8px;font-size:16px;outline:none;margin-bottom:8px}
+#logNote:focus{border-color:#4ecdc4}
+.agrid{display:flex;flex-wrap:wrap;margin:0 -4px}
+.abtn{width:-webkit-calc(25% - 8px);width:calc(25% - 8px);margin:4px;text-align:left;padding:7px 8px;font-size:14px}
+.at{display:flex;justify-content:space-between;align-items:center}
+.ac{background:rgba(0,0,0,.35);color:#ffd166;border-radius:4px;padding:0 6px;font-size:12px}
+.as{font-size:11px;font-weight:400;color:#b8aed1;margin-top:2px}
+.wheel{background:#151021;border:2px solid #4ecdc4;border-radius:10px;padding:10px;margin-top:10px}
+.wr{text-align:center;font-size:18px;font-weight:600;color:#ffd166;margin-bottom:6px;min-height:28px}
+.li{background:#181326;border-left:4px solid #4ecdc4;border-radius:6px;padding:6px 10px;margin-bottom:6px}
+.lm{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b8aed1}
+.lmsg{font-weight:600;font-size:15px}
+.ln{font-size:13px;color:#ffd166}
+.money{display:flex;justify-content:space-between;flex-wrap:wrap;background:#14111f;border:2px solid #ffd166;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:15px;color:#ffd166}
+.amtrow{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+#logAmt{width:110px;background:#141020;border:2px solid #ffd166;color:#ffd166;padding:6px 8px;border-radius:8px;font-size:18px;font-weight:600;margin:0 4px;outline:none;font-family:inherit}
+.hint{font-size:12px;color:#b8aed1;margin-bottom:8px}
+.lp{color:#ffd166;font-size:13px;margin-left:6px}
+.x{background:none;border:none;color:#ff8fa3;font-size:16px;cursor:pointer;padding:0 4px}
+@media (max-width:700px){.abtn{width:-webkit-calc(33.33% - 8px);width:calc(33.33% - 8px)}}
+.gpsopt{display:block;margin-top:12px;font-size:16px;color:#8ce99a;background:#221d33;border:2px solid #473d66;border-radius:10px;padding:8px 14px}
+.gpsopt input{width:20px;height:20px;vertical-align:middle;margin-right:6px}
+.gacha{font-size:64px;line-height:90px;text-align:center}
+.shake{-webkit-animation:shake .12s infinite;animation:shake .12s infinite}
+@-webkit-keyframes shake{0%{-webkit-transform:rotate(-8deg)}50%{-webkit-transform:rotate(8deg)}100%{-webkit-transform:rotate(-8deg)}}
+@keyframes shake{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+.reveal{-webkit-animation:pop .35s;animation:pop .35s}
+/* title */
+#title{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;background:#14111f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+#title h1{font-family:'Press Start 2P',monospace;color:#ffd166;font-size:26px;line-height:1.5;margin:0 0 6px;text-shadow:0 4px 0 #c9184a}
+#title .sub{font-size:20px;color:#4ecdc4;margin-bottom:14px}
+#title .how{font-size:15px;color:#d9cff2;max-width:560px;text-align:left;background:#221d33;border:2px solid #473d66;border-radius:10px;padding:10px 14px;margin-bottom:16px;line-height:1.7}
+#title .go{font-size:24px;padding:12px 34px}
+#titleCar{margin-bottom:10px;image-rendering:pixelated}
+.blink{-webkit-animation:blink 1s steps(2) infinite;animation:blink 1s steps(2) infinite}
+@-webkit-keyframes blink{50%{opacity:0}}
+@keyframes blink{50%{opacity:0}}
+/* duel */
+#duel{position:fixed;top:0;left:0;right:0;bottom:0;z-index:25;display:none;touch-action:none}
+#duel.open{display:block}
+.half{position:absolute;top:0;bottom:0;width:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.half.L{left:0;background:#1d3557}
+.half.R{right:0;background:#c9184a}
+.half .who{font-size:30px;font-weight:600}
+.half .cnt{font-family:'Press Start 2P',monospace;font-size:64px;margin-top:16px}
+.half.hit{background-color:#fff}
+#duelMsg{position:absolute;left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#14111f;border:4px solid #ffd166;border-radius:14px;padding:14px 26px;font-size:34px;font-weight:600;color:#ffd166;text-align:center;pointer-events:none;white-space:nowrap}
+#duelClose{position:absolute;left:50%;bottom:30px;-webkit-transform:translateX(-50%);transform:translateX(-50%);display:none;font-size:22px}
+@media (max-height:520px){.pill{font-size:14px;height:30px}#title h1{font-size:20px}#title .how{font-size:13px}.btn{font-size:15px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="pill">🪙<b id="coins">0</b></div>
+    <div id="route">
+      <div id="routeLine"><div id="routeFill"></div></div>
+      <div id="routeDots"></div>
+      <div id="routeCar"><span>🚗</span></div>
+      <div id="routeLbl">-</div>
+    </div>
+    <div class="pill"><span id="moodIc">🙂</span><div id="moodBox"><div id="moodBar"></div></div></div>
+    <div class="pill" id="starPill">⭐<b id="stars">0</b></div>
+  </div>
+  <div id="stageWrap">
+    <canvas id="stage" width="640" height="360"></canvas>
+    <div id="toast"></div>
+  </div>
+  <div id="bar">
+    <button class="btn pink" id="bLog">📒 บันทึก</button>
+    <button class="btn" id="bUp">🔧 อัปเกรด<span class="badge" id="bdUp">!</span></button>
+    <button class="btn" id="bSouv">🎁 ของฝาก<span class="badge" id="bdSouv">!</span></button>
+    <button class="btn" id="bCard">💌 การ์ดคู่</button>
+    <button class="btn" id="bAch">🏆 ภารกิจ<span class="badge" id="bdAch">0</span></button>
+    <button class="btn" id="bSet">⚙️</button>
+  </div>
+</div>
+
+<div id="modal"><div class="panel"><div class="ph"><span id="mTitle">-</span><button class="btn" id="mClose">✕</button></div><div class="pb" id="mBody"></div></div></div>
+
+<div id="duel">
+  <div class="half L" id="duelL"><div class="who" id="duelLn">คุณลุง</div><div class="cnt" id="duelLc">0</div></div>
+  <div class="half R" id="duelR"><div class="who" id="duelRn">คุณหนู</div><div class="cnt" id="duelRc">0</div></div>
+  <div id="duelMsg">3</div>
+  <button class="btn gold" id="duelClose">กลับไปขับรถ 🚗</button>
+</div>
+
+<div id="title">
+  <canvas id="titleCar" width="66" height="44"></canvas>
+  <h1>ROAD TRIP 8-BIT</h1>
+  <div class="sub" id="titleSub">สระบุรี ⇄ ประจวบคีรีขันธ์ 🌴</div>
+  <div class="how">
+    👆 <b>แตะจอ</b> = เหยียบคันเร่ง (จิ้มรัวๆ ได้คอมโบ!)<br>
+    🪙 <b>แตะของที่ลอยมา</b> = เก็บเหรียญ / กาแฟ / ขนม<br>
+    💗 <b>แตะคุณหนูในรถ</b> = เอาใจ (อารมณ์ดี = ได้เหรียญเยอะ)<br>
+    🪧 <b>แตะป้ายข้างทาง</b> = ปั๊ม, ดวลนิ้ว, ถ่ายรูป, การ์ดคำถาม<br>
+    📒 <b>ปุ่มบันทึก</b> = จดว่าทำอะไรจริงระหว่างทาง (กาแฟ/ของกิน/ห้องน้ำ) ได้โบนัสในเกมด้วย!<br>
+    👫 <b>เล่น 2 คนพร้อมกันได้</b> — คนนึงขับ อีกคนเก็บของ!
+  </div>
+  <div><button class="btn gold go" id="startBtn">▶ ออกเดินทาง!</button></div>
+  <label class="gpsopt"><input type="checkbox" id="gpsChk"> 📍 ใช้ GPS — รถในเกมวิ่งตามรถจริง (ถึงที่หมายพร้อมกัน! ขาไป/ขากลับเลือกให้อัตโนมัติ)</label>
+  <div style="margin-top:10px;font-size:13px;color:#b8aed1" id="titleInfo"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var W=320,H=180,TRIP_KM=400,SAVE_KEY='roadtrip8bit_saraburi_prachuap_v1';
+var FONT='Mitr,"Noto Sans Thai",Tahoma,sans-serif';
+
+/* ================= DATA ================= */
+var CPS=[
+ {km:0,name:'สระบุรี',la:14.5289,lo:100.9101,ic:'⛰️',note:'ออกเดินทาง! ลุยกันเลย'},
+ {km:55,name:'อยุธยา',la:14.2297,lo:100.578,ic:'🛕',note:'กลิ่นโรตีสายไหมลอยมา~'},
+ {km:110,name:'กรุงเทพฯ',la:13.85,lo:100.43,ic:'🏙️',note:'รถเยอะ ใจเย็นๆ นะคุณลุง'},
+ {km:150,name:'พระราม 2',la:13.66,lo:100.43,ic:'🚧',note:'ถนนในตำนาน ผ่านได้ก็เก่งแล้ว!'},
+ {km:175,name:'มหาชัย',la:13.5475,lo:100.2745,ic:'🦐',note:'กลิ่นทะเลเริ่มมาแล้ว'},
+ {km:205,name:'แม่กลอง',la:13.4098,lo:99.9997,ic:'🚂',note:'ตลาดร่มหุบ รถไฟวิ่งกลางตลาด!'},
+ {km:255,name:'เพชรบุรี',la:13.1112,lo:99.9447,ic:'🍮',note:'ขนมหม้อแกงต้องมา! ต้นตาลเต็มทุ่ง'},
+ {km:290,name:'ชะอำ',la:12.7996,lo:99.9671,ic:'🏖️',note:'เห็นทะเลแล้วววว!'},
+ {km:315,name:'หัวหิน',la:12.5684,lo:99.9577,ic:'🚉',note:'สถานีรถไฟสวยๆ ถ่ายรูปหน่อย'},
+ {km:345,name:'ปราณบุรี',la:12.3858,lo:99.9156,ic:'🌿',note:'ลมเย็นสบาย ป่าชายเลนสวยมาก'},
+ {km:368,name:'สามร้อยยอด',la:12.27,lo:99.85,ic:'🗻',note:'เขาหินปูนเรียงกันเต็มเลย'},
+ {km:400,name:'ประจวบฯ',la:11.8126,lo:99.7976,ic:'🍍',note:'ถึงแล้ว! อ่าวประจวบรออยู่'}
+];
+/* ---------- direction: S = ขาไป (สระบุรี→ประจวบฯ), N = ขากลับ ---------- */
+var RET_NOTE={'ประจวบฯ':'ออกเดินทางกลับบ้าน! บ๊ายบายทะเล 👋','สามร้อยยอด':'ลาก่อนเขาหินปูน~','ปราณบุรี':'ลมทะเลยังตามมาส่ง','หัวหิน':'แวะซื้อของฝากหัวหินมั้ย?','ชะอำ':'ทะเลค่อยๆ หายไปแล้ว...','เพชรบุรี':'ขนมหม้อแกงฝากที่บ้าน!','แม่กลอง':'เกินครึ่งทางแล้ว!','มหาชัย':'ซื้ออาหารทะเลกลับบ้านมั้ย?','พระราม 2':'ฝ่าพระราม 2 อีกรอบ สู้ๆ!','กรุงเทพฯ':'รถติดก่อนถึงบ้าน อดทนนะ','อยุธยา':'อีกนิดเดียวถึงบ้านแล้ว!','สระบุรี':'ถึงบ้านแล้ว! 🏠'};
+var RT=CPS;
+function dirN(){return S.trip.dir==='N';}
+function buildRoute(){
+ if(!dirN()){RT=CPS;return;}
+ RT=[];for(var i=CPS.length-1;i>=0;i--){var c=CPS[i];RT.push({km:TRIP_KM-c.km,name:c.name,ic:c.name==='สระบุรี'?'🏠':c.ic,note:RET_NOTE[c.name]||c.note,la:c.la,lo:c.lo});}
+}
+function routeName(){return dirN()?'ประจวบฯ ➜ สระบุรี (ขากลับ)':'สระบุรี ➜ ประจวบฯ (ขาไป)';}
+function destName(){return dirN()?'สระบุรี 🏠':'ประจวบฯ 🍍';}
+
+/* ---------- GPS: real location -> km along the route ---------- */
+var gps={on:false,id:null,kmh:0,acc:0,off:0,last:null,fresh:true,err:'',fixAt:0,proj:0};
+function projectRoute(la,lo){
+ var best=1e9,bk=0,i,c=Math.cos(la*Math.PI/180);
+ for(i=0;i<CPS.length-1;i++){var A=CPS[i],B=CPS[i+1];
+  var ax=(A.lo-lo)*111.32*c,ay=(A.la-la)*110.57,bx=(B.lo-lo)*111.32*c,by=(B.la-la)*110.57;
+  var dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,tt=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0;
+  var px=ax+dx*tt,py=ay+dy*tt,d=Math.sqrt(px*px+py*py);
+  if(d<best){best=d;bk=A.km+tt*(B.km-A.km);}}
+ return {km:bk,off:best};
+}
+function hav(a,b){var R=6371,dLa=(b.la-a.la)*Math.PI/180,dLo=(b.lo-a.lo)*Math.PI/180,x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.la*Math.PI/180)*Math.cos(b.la*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return 2*R*Math.asin(Math.sqrt(x));}
+function onGps(pos){
+ var c=pos.coords,now=Date.now(),p={la:c.latitude,lo:c.longitude,t:now};
+ gps.acc=c.accuracy||0;gps.err='';gps.fixAt=now;
+ var sp=(c.speed!==null&&c.speed!==undefined&&!isNaN(c.speed))?c.speed*3.6:null;
+ if(sp===null&&gps.last){var dt=(now-gps.last.t)/1000;if(dt>=1)sp=hav(gps.last,p)/dt*3600;}
+ if(sp!==null)gps.kmh=gps.kmh*0.5+Math.min(200,sp)*0.5;
+ gps.last=p;
+ var r=projectRoute(p.la,p.lo);gps.off=r.off;gps.proj=r.km;
+ if(r.off>25||S.trip.arrived)return;
+ var T=S.trip;
+ if(gps.fresh&&T.km<1){var wantN=r.km>=TRIP_KM-15,wantS=r.km<=15;
+  if(wantN&&!dirN()){T.dir='N';buildRoute();dotsBuilt=false;toast('📍 อยู่ประจวบฯ — เปลี่ยนเป็นทริปขากลับให้อัตโนมัติ 🏠');}
+  else if(wantS&&dirN()){T.dir='S';buildRoute();dotsBuilt=false;toast('📍 อยู่สระบุรี — เปลี่ยนเป็นทริปขาไปให้อัตโนมัติ 🌴');}}
+ var prog=dirN()?TRIP_KM-r.km:r.km;
+ if(gps.fresh){gps.fresh=false;T.km=prog;T.cp=0;for(var i=0;i<RT.length;i++)if(RT[i].km<=T.km)T.cp=i;signFor=-1;}
+ else if(prog>T.km)addKm(prog-T.km,'gps');
+ if(prog>=TRIP_KM-2&&!T.arrived)addKm(TRIP_KM,'gps');
+}
+function onGpsErr(e){gps.err=e&&e.code===1?'ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง':e&&e.code===2?'หาสัญญาณ GPS ไม่เจอ':'รอสัญญาณ GPS...';}
+function gpsStart(){
+ if(!navigator.geolocation){gps.err='เครื่องนี้ไม่รองรับ GPS';return false;}
+ if(gps.id!==null)return true;
+ gps.fresh=true;gps.on=true;
+ try{gps.id=navigator.geolocation.watchPosition(onGps,onGpsErr,{enableHighAccuracy:true,maximumAge:5000,timeout:30000});}catch(e){gps.err='เปิด GPS ไม่ได้';return false;}
+ return true;
+}
+function gpsStop(){if(gps.id!==null&&navigator.geolocation)navigator.geolocation.clearWatch(gps.id);gps.id=null;gps.on=false;gps.kmh=0;}
+function gpsMode(){return !!S.set.gps;}
+
+function biomeAt(km){return km<110?'country':km<175?'city':km<290?'salt':'sea';}
+
+var UPS=[
+ {id:'engine',ic:'🔧',nm:'เครื่องแรง',ds:'จิ้ม 1 ทีวิ่งไกลขึ้น +35%',base:15,mul:1.55,max:30},
+ {id:'cruise',ic:'🛞',nm:'ครูซคอนโทรล',ds:'รถวิ่งเองเร็วขึ้น +30%',base:25,mul:1.6,max:30},
+ {id:'radio',ic:'📻',nm:'เพลย์ลิสต์โปรด',ds:'ได้เหรียญเพิ่ม +25%',base:40,mul:1.65,max:30},
+ {id:'aircon',ic:'❄️',nm:'แอร์เย็นฉ่ำ',ds:'คุณหนูงอนช้าลง',base:30,mul:1.7,max:15},
+ {id:'basket',ic:'🧺',nm:'ตะกร้าเก็บของ',ds:'ของลอยมาบ่อยขึ้น',base:50,mul:1.7,max:15},
+ {id:'combo',ic:'🔥',nm:'คอมโบนาน',ds:'คอมโบสูงขึ้น & ลดช้าลง',base:60,mul:1.75,max:10}
+];
+
+var SOUV=[
+ ['🥞','โรตีสายไหม',0],['🍮','ขนมหม้อแกง',0],['🍍','สับปะรดหวาน',0],['🦐','กุ้งแห้งมหาชัย',0],
+ ['🍬','น้ำตาลโตนด',0],['🦑','ปลาหมึกแห้ง',0],['👕','เสื้อลายดอก',0],['👒','หมวกสาน',0],
+ ['🔑','พวงกุญแจรถไฟ',0],['📌','แม่เหล็กติดตู้เย็น',0],['🍘','ข้าวเกรียบปลา',0],['🍪','ทองม้วน',0],
+ ['🐒','ตุ๊กตาลิงเขาช่องกระจก',1],['🐚','เปลือกหอยสังข์',1],['🚉','โมเดลสถานีหัวหิน',1],['☂️','ร่มตลาดร่มหุบ',1],
+ ['🐟','ว่าวรูปปลา',1],['📮','โปสการ์ดทะเล',1],['🦀','ปูม้าตัวโต',1],['⛵','เรือจิ๋วในขวด',1],
+ ['🌅','พระอาทิตย์ตกในขวด',2],['🗝️','กุญแจรถทองคำ',2],['💍','แหวนเปลือกหอย',2],['🗺️','แผนที่ขุมทรัพย์',2]
+];
+var RARE=['ธรรมดา','หายาก','ตำนาน'],RARE_W=[10,4,1],RARE_C=['#b8aed1','#4ecdc4','#ffd166'];
+
+var CARDS=['ถ้าทริปนี้มีเพลงประจำทริป จะเป็นเพลงอะไร?','ความทรงจำแรกตอนเจอกันคืออะไร?','อะไรที่อีกฝ่ายทำแล้วเราชอบที่สุด?','ถ้าได้ไปต่างประเทศด้วยกัน 1 ที่ อยากไปไหน?','อาหารที่อยากกินที่ประจวบฯ มากที่สุด?','ถ้าถูกหวย 10 ล้าน จะทำอะไรเป็นอย่างแรก?','นิสัยแปลกๆ ของอีกฝ่ายที่แอบน่ารักคือ?','ทริปที่ประทับใจที่สุดที่เคยไปด้วยกัน?','ถ้าอีกฝ่ายเป็นสัตว์ 1 ชนิด จะเป็นตัวอะไร?','อีก 5 ปีข้างหน้า อยากให้ชีวิตเราเป็นยังไง?','ของขวัญชิ้นไหนที่ได้รับแล้วชอบที่สุด?','ถ้าเปิดร้านด้วยกัน จะขายอะไรดี?','เรื่องที่ทำให้หัวเราะหนักที่สุดช่วงนี้?','ภูเขา หรือ ทะเล? เพราะอะไร?','เมนูที่อยากให้อีกฝ่ายทำให้กินที่สุด?','สิ่งที่อยากทำด้วยกันให้ได้ก่อนสิ้นปี?','ถ้ามีพลังวิเศษได้ 1 อย่าง อยากได้อะไร?','วันที่มีความสุขที่สุดในปีนี้คือวันไหน?','อะไรทำให้หายเหนื่อยได้เร็วที่สุด?','ถ้าเลี้ยงสัตว์ด้วยกัน จะเลี้ยงอะไร ชื่ออะไร?','ฉายาที่เหมาะกับอีกฝ่ายที่สุดคือ?','ถ้าทริปนี้เป็นหนัง จะชื่อเรื่องว่าอะไร?','เพลงไหนฟังแล้วนึกถึงอีกฝ่าย?','บอกข้อดีของอีกฝ่าย 3 อย่าง พูดเลย!','ของกินที่ไม่ยอมแบ่งใครเด็ดขาดคือ?','ถ้าย้อนเวลาได้ 1 วัน อยากกลับไปวันไหน?','กลัวอะไรที่สุดในโลก?','ที่เที่ยวในฝันที่อยากไปด้วยกันตอนแก่?','ติดเกาะร้าง เอาของไปได้ 3 อย่าง จะเอาอะไร?','ตอนเด็กๆ ฝันอยากเป็นอะไร?','ถ้าได้หยุดยาว 1 เดือน จะทำอะไร?','ทายสิ! อีกฝ่ายจะสั่งอะไรเป็นอย่างแรกที่ร้านซีฟู้ด?','เลียนแบบท่าทางอีกฝ่ายตอนหิวข้าวหน่อย!','ช่วงไหนที่รู้สึกว่า "โชคดีจังที่มีเธอ"?','ถ้าตั้งชื่อรถคันนี้ จะชื่ออะไร?','อยากทำอะไรที่ทะเลมากที่สุด?','ของฝากที่จะซื้อกลับบ้านคืออะไร?','ถ้าคืนนี้ดูดาวริมทะเล จะขอพรว่าอะไร?','เล่าเรื่องที่ยังไม่เคยเล่าให้ฟังมาก่อน 1 เรื่อง','ให้คะแนนทริปนี้ตอนนี้กี่เต็มสิบ? เพราะ?','เมนูอาหารเช้าในฝันคืออะไร?','ถ้าสลับร่างกันได้ 1 วัน จะทำอะไร?'];
+
+/* real-life trip log (from the original 3-day log) */
+var LOGA=[
+ {id:'drive',ic:'🚗',nm:'ขับรถ 1 ชม.',sub:'ล้อหมุนลงใต้',u:'อืม... ขับต่อ',g:'ถึงยังอะ?',fx:'+เหรียญ'},
+ {id:'coffee',ic:'☕',nm:'เติมคาเฟอีน',sub:'แก้ง่วง',u:'...ขมดี',g:'ขอหวานน้อยนะ',fx:'จิ้มแรง x2'},
+ {id:'food',ic:'🍜',nm:'กินของอร่อย',sub:'มื้อเด็ด/ของกิน',u:'อ่ะ กินสิ',g:'อร่อยอ่ะ!',fx:'อารมณ์ +25'},
+ {id:'snack',ic:'🍡',nm:'กินขนม',sub:'ของว่างในรถ',u:'แบ่งด้วย',g:'ง่ำๆ ขนม~',fx:'อารมณ์ +15'},
+ {id:'restroom',ic:'🚻',nm:'เข้าห้องน้ำ',sub:'แวะปั๊ม/จุดพัก',u:'รอหน้าห้องน้ำ',g:'แป๊บนึงนะ!',fx:'อารมณ์ +25'},
+ {id:'photo',ic:'📸',nm:'แชะภาพ',sub:'ถ่ายรูปคู่/วิว',u:'นิ่งๆ นะ',g:'รูปนี้สวย!',fx:'+เหรียญ'},
+ {id:'sea',ic:'🌊',nm:'เดินเล่นริมทะเล',sub:'รับลมประจวบฯ',u:'ลมแรงนะ',g:'น้ำใสมาก!',fx:'อารมณ์ +30'},
+ {id:'hotel',ic:'🏨',nm:'ถึงที่พักแล้ว',sub:'เช็กอินพักผ่อน',u:'ถึงแล้ว พักได้',g:'เย้ ถึงห้องแล้ว!',fx:'+เหรียญเยอะ'},
+ {id:'sleep',ic:'💤',nm:'งีบหลับ',sub:'โหมดหลับบนรถ',u:'หลับไปเลย',g:'Zzz...',fx:'อารมณ์ +20'},
+ {id:'sing',ic:'🎵',nm:'ร้องเพลง',sub:'เปิดเพลงในรถ',u:'...ฮัมเบาๆ',g:'เพลงนี้ชอบ!',fx:'ครูซ x2'},
+ {id:'sweet',ic:'💕',nm:'โมเมนต์น่ารัก',sub:'แอบตามใจกัน',u:'เออๆ ตามใจ',g:'น่ารักนะ',fx:'อารมณ์ +40'},
+ {id:'shop',ic:'🛍️',nm:'ซื้อของฝาก',sub:'ช้อปปิ้งระหว่างทาง',u:'ซื้อเลย',g:'อันนี้ด้วย!',fx:'+เหรียญ'},
+ {id:'fuel',ic:'⛽',nm:'เติมน้ำมัน',sub:'เติมเต็มถัง',u:'เต็มถัง',g:'แพงจัง~',fx:'ครูซ x2'},
+ {id:'toll',ic:'🛣️',nm:'ทางด่วน/ค่าจอด',sub:'ค่าผ่านทาง/จอดรถ',u:'จ่ายแล้ว',g:'ทางด่วนเร็วดี!',fx:'+เหรียญ'},
+ {id:'room',ic:'🛏️',nm:'ค่าที่พัก',sub:'โรงแรม/รีสอร์ต',u:'จองแล้ว',g:'ห้องสวยมั้ยน้า~',fx:'+เหรียญเยอะ'},
+ {id:'other',ic:'💸',nm:'จ่ายอื่นๆ',sub:'ค่าใช้จ่ายอื่น',u:'โอเค',g:'จดไว้ด้วยนะ',fx:'+เหรียญ'}
+];
+function amtVal(){var e=$('logAmt');return e?e.value:'';}
+function sumP(f){var t=0;for(var i=0;i<S.log.length;i++){var l=S.log[i];if(l.p&&(!f||f(l)))t+=l.p;}return t;}
+function baht(n){return (Math.round(n*100)/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')+' ฿';}
+var FOOD_IDEAS=['อาหารทะเลสดๆ ริมหาด','ก๋วยเตี๋ยวข้างทาง','ข้าวมันไก่ร้านปั๊ม','กาแฟเย็น/อเมริกาโน่','สับปะรดประจวบหวานฉ่ำ','ขนมหม้อแกงเพชรบุรี','โรตีสายไหม','หมูกระทะมื้อเย็น','ส้มตำไก่ย่าง','ไอติมกะทิ','ข้าวเหนียวมะม่วง','ปลาหมึกย่าง'];
+var STOP_IDEAS=['แวะปั๊มเข้าห้องน้ำ + ยืดเส้น','จอดถ่ายรูปวิวสวยๆ','เปิดเพลงร้องคาราโอเกะในรถ','แวะซื้อน้ำเย็นตุนไว้','แวะร้านกาแฟน่ารักๆ','เล่นเกมทายเพลงกัน','แวะตลาดซื้อของฝาก','ผลัดกันเล่าเรื่องตลก'];
+function logCount(id,who){var n=0;for(var i=0;i<S.log.length;i++){var l=S.log[i];if(l.a===id&&(!who||l.w===who||l.w==='b'))n++;}return n;}
+function whoName(w){return w==='u'?S.set.u:w==='g'?S.set.g:'ทั้งคู่';}
+
+var CARS={
+ red:{nm:'แดงแจ๋ว',B:'#e63946',D:'#a4161a',H:'#ff8fa3',hint:'',ok:function(){return true;}},
+ blue:{nm:'ฟ้าใส',B:'#4895ef',D:'#3046a8',H:'#9bd4f5',hint:'ผ่านอยุธยา',ok:function(s){return !!s.stamps['อยุธยา'];}},
+ yellow:{nm:'เหลืองแจ่ม',B:'#ffd60a',D:'#d08c1a',H:'#fff3b0',hint:'ปลดภารกิจ 10 อัน',ok:function(s){return s.ach.length>=10;}},
+ pink:{nm:'ชมพูหวาน',B:'#ff70a6',D:'#c9184a',H:'#ffc2d1',hint:'คุณหนูชนะดวล 3 ครั้ง',ok:function(s){return s.stats.duelG>=3;}},
+ mint:{nm:'มิ้นต์สดชื่น',B:'#52d6a3',D:'#2a9d74',H:'#b7f5dc',hint:'มีของฝาก 8 ชิ้น',ok:function(s){return souvCount()>=8;}},
+ white:{nm:'ขาวมุก',B:'#f1f3f5',D:'#adb5bd',H:'#ffffff',hint:'ถึงประจวบฯ 1 รอบ',ok:function(s){return s.trips>=1;}},
+ black:{nm:'ดำเงา',B:'#343a40',D:'#1b1e22',H:'#868e96',hint:'จิ้มครบ 5,000 ครั้ง',ok:function(s){return s.stats.taps>=5000;}},
+ gold:{nm:'ทองคำ',B:'#f4c430',D:'#b8860b',H:'#fff1a8',hint:'ถึงประจวบฯ 3 รอบ',ok:function(s){return s.trips>=3;}}
+};
+
+var ACH=[
+ ['start','🏁','ล้อหมุน!','จิ้มเหยียบครั้งแรก',function(s){return s.stats.taps>=1;}],
+ ['tap100','👆','นิ้วอุ่นเครื่อง','จิ้มครบ 100 ครั้ง',function(s){return s.stats.taps>=100;}],
+ ['tap1k','✌️','นิ้วเหล็ก','จิ้มครบ 1,000 ครั้ง',function(s){return s.stats.taps>=1000;}],
+ ['tap5k','🦾','นิ้วระดับตำนาน','จิ้มครบ 5,000 ครั้ง',function(s){return s.stats.taps>=5000;}],
+ ['tap15k','🤖','นิ้วไม่มีวันเหนื่อย','จิ้มครบ 15,000 ครั้ง',function(s){return s.stats.taps>=15000;}],
+ ['cp1','🛕','ถึงอยุธยา','ผ่านเช็คพอยต์อยุธยา',function(s){return !!s.stamps['อยุธยา'];}],
+ ['cp2','🏙️','ฝ่าดงรถกรุงเทพฯ','ผ่านกรุงเทพฯ',function(s){return !!s.stamps['กรุงเทพฯ'];}],
+ ['cp3','🚧','ผู้รอดชีวิตพระราม 2','ผ่านถนนพระราม 2',function(s){return !!s.stamps['พระราม 2'];}],
+ ['cp4','🍮','เมืองขนมหวาน','ถึงเพชรบุรี',function(s){return !!s.stamps['เพชรบุรี'];}],
+ ['cp5','🏖️','เห็นทะเลแล้ว!','ถึงชะอำ',function(s){return !!s.stamps['ชะอำ'];}],
+ ['cp6','🚉','หัวหินมาแล้ว','ถึงหัวหิน',function(s){return !!s.stamps['หัวหิน'];}],
+ ['arrive','🍍','ถึงประจวบฯ!','จบทริปแรก',function(s){return s.trips>=1;}],
+ ['home','🏠','กลับถึงบ้านปลอดภัย','ขับขากลับจากประจวบฯ ถึงสระบุรี',function(s){return s.stats.home>=1;}],
+ ['trip3','🌟','นักเดินทางตัวยง','ถึงประจวบฯ 3 รอบ',function(s){return s.trips>=3;}],
+ ['combo','🔥','คอมโบลุกเป็นไฟ','ทำคอมโบเต็มหลอด',function(s){return !!s.stats.comboFull;}],
+ ['speed','🚀','เทอร์โบสุดแรง','จิ้มจนความเร็วในเกมเกิน 150 (โหมดจิ้ม)',function(s){return s.stats.topSpeed>=150;}],
+ ['coin1k','🪙','กระเป๋าตุง','หาเหรียญรวม 1,000',function(s){return s.stats.coins>=1000;}],
+ ['coin20k','💰','เศรษฐีสายทริป','หาเหรียญรวม 20,000',function(s){return s.stats.coins>=20000;}],
+ ['up5','🔧','ช่างประจำรถ','อัปเกรดอะไรก็ได้ถึงเลเวล 5',function(s){return maxUp(s)>=5;}],
+ ['upall','🏎️','รถแต่งเต็มระบบ','อัปเกรดทุกอย่างอย่างน้อยเลเวล 3',function(s){return minUp(s)>=3;}],
+ ['item50','🧲','นักเก็บของ','เก็บของลอยได้ 50 ชิ้น',function(s){return s.stats.items>=50;}],
+ ['item300','🎒','ตะกร้าไม่มีวันเต็ม','เก็บของลอยได้ 300 ชิ้น',function(s){return s.stats.items>=300;}],
+ ['durian','👑','ทุเรียนทองคำ!','จับทุเรียนทองคำได้',function(s){return s.stats.durian>=1;}],
+ ['coffee5','☕','นักล่าคาเฟอีน','ได้กาแฟ 5 แก้ว',function(s){return s.stats.coffee>=5;}],
+ ['wc5','🚻','ผู้พิชิตห้องน้ำทุกปั๊ม','แวะห้องน้ำ 5 ครั้ง',function(s){return s.stats.wc>=5;}],
+ ['gas3','⛽','ขาประจำปั๊ม','แวะปั๊ม 3 ครั้ง',function(s){return s.stats.gas>=3;}],
+ ['jam3','🚗','ฝ่ารถติดสำเร็จ 3 ครั้ง','จิ้มรัวฝ่ารถติดได้',function(s){return s.stats.jamWin>=3;}],
+ ['duel1','⚔️','ศึกนิ้วครั้งแรก','ดวลนิ้ว 1 ครั้ง',function(s){return s.stats.duels>=1;}],
+ ['duelU','😎','{u}ไม่เคยแพ้','{u}ชนะดวล 3 ครั้ง',function(s){return s.stats.duelU>=3;}],
+ ['duelG','👑','{g}ต้องชนะ','{g}ชนะดวล 3 ครั้ง',function(s){return s.stats.duelG>=3;}],
+ ['card10','💬','คุยกันจนเพลิน','ตอบการ์ดคำถาม 10 ใบ',function(s){return s.stats.cards>=10;}],
+ ['card30','💞','รู้ใจกันทุกเรื่อง','ตอบการ์ดคำถาม 30 ใบ',function(s){return s.stats.cards>=30;}],
+ ['photo5','📸','ตากล้องส่วนตัว','ถ่ายรูปเพอร์เฟกต์ 5 ช็อต',function(s){return s.stats.perfect>=5;}],
+ ['pat30','💗','เอาใจ{g}สำเร็จ','แตะ{g} 30 ครั้ง',function(s){return s.stats.pats>=30;}],
+ ['mood100','🥰','อารมณ์ดีสุดๆ','ทำให้อารมณ์{g}เต็ม 100',function(s){return !!s.stats.mood100;}],
+ ['lowmood','💢','โดนงอนจนได้','ปล่อยให้อารมณ์{g}ต่ำกว่า 10',function(s){return !!s.stats.moodLow;}],
+ ['pet20','🐾','ขวัญใจประจำรถ','เล่นกับสัตว์เลี้ยง 20 ครั้ง',function(s){return s.stats.petPats>=20;}],
+ ['souv5','🎁','นักสะสมของฝาก','มีของฝาก 5 ชิ้น',function(s){return souvCount()>=5;}],
+ ['souv15','🛍️','ของฝากเต็มท้ายรถ','มีของฝาก 15 ชิ้น',function(s){return souvCount()>=15;}],
+ ['souvAll','🏆','ของฝากครบเซ็ต','สะสมของฝากครบทุกชิ้น',function(s){return souvCount()>=SOUV.length;}],
+ ['rain','🌧️','ฝ่าสายฝน','ขับผ่านฝนตก',function(s){return s.stats.rain>=1;}],
+ ['night','🌙','ขับรถยามค่ำ','เล่นตอนกลางคืน (หลัง 1 ทุ่ม)',function(s){return !!s.stats.night;}],
+ ['hour1','⏰','เพื่อนร่วมทาง 1 ชม.','เล่นรวมครบ 1 ชั่วโมง',function(s){return s.stats.play>=3600;}],
+ ['hour3','🕒','มาราธอน 3 ชม.','เล่นรวมครบ 3 ชั่วโมง',function(s){return s.stats.play>=10800;}],
+ ['hour5','🏅','ครบ 5 ชม. ทั้งทริป!','เล่นรวมครบ 5 ชั่วโมง',function(s){return s.stats.play>=18000;}],
+ ['log1','📒','ล้อหมุนออกจากสระบุรี','บันทึกทริปครั้งแรก',function(s){return s.log.length>=1;}],
+ ['lognote','📝','นักเขียนประจำรถ','บันทึกพร้อมโน้ตอย่างน้อย 1 ครั้ง',function(s){return s.log.some(function(l){return !!l.n;});}],
+ ['ldrive5','🛣️','ผู้พิชิตทางไกล 300+ กม.','บันทึก "ขับรถ 1 ชม." ครบ 5 ครั้ง',function(){return logCount('drive')>=5;}],
+ ['lcoffee6','⚡','โอเวอร์โหลดคาเฟอีน','บันทึก "เติมคาเฟอีน" ครบ 6 แก้ว',function(){return logCount('coffee')>=6;}],
+ ['lwc10','👑','ราชันย์แห่งจุดพักรถ','บันทึก "เข้าห้องน้ำ" ครบ 10 ครั้ง',function(){return logCount('restroom')>=10;}],
+ ['lfood8','🦐','สายกินไม่ยั้งเมืองชายทะเล','บันทึก "กินของอร่อย" ครบ 8 ครั้ง',function(){return logCount('food')>=8;}],
+ ['lsnack5','🍡','ขนมไม่เคยขาดมือ','บันทึก "กินขนม" ครบ 5 ครั้ง',function(){return logCount('snack')>=5;}],
+ ['lphoto12','📷','ชัตเตอร์รัวไม่ยั้ง','บันทึก "แชะภาพ" ครบ 12 ครั้ง',function(){return logCount('photo')>=12;}],
+ ['lsleep3','🛌','เจ้าหญิงนิทราบนเบาะข้าง','บันทึก "งีบหลับ" ครบ 3 ครั้ง',function(){return logCount('sleep')>=3;}],
+ ['lsing3','🎤','คอนเสิร์ตเคลื่อนที่','บันทึก "ร้องเพลง" ครบ 3 ครั้ง',function(){return logCount('sing')>=3;}],
+ ['lsea','🌊','สวัสดีทะเลประจวบฯ','บันทึก "เดินเล่นริมทะเล" ครั้งแรก',function(){return logCount('sea')>=1;}],
+ ['lhotel','🏨','เช็กอินถึงที่พักแล้ว!','บันทึก "ถึงที่พักแล้ว"',function(){return logCount('hotel')>=1;}],
+ ['lsweet5','💕','โมเมนต์แอบน่ารัก','บันทึก "โมเมนต์น่ารัก" ครบ 5 ครั้ง',function(){return logCount('sweet')>=5;}],
+ ['wheel3','🎰','เชื่อใจวงล้อ','ใช้วงล้อสุ่มกิน/แวะ 3 ครั้ง',function(s){return s.spins>=3;}],
+ ['days3','📅','ครบเครื่องเรื่อง 3 วัน','มีบันทึกครบ Day 1, 2 และ 3',function(s){return [1,2,3].every(function(d){return s.log.some(function(l){return l.d===d;});});}],
+ ['money1','💸','นักบัญชีประจำทริป','บันทึกค่าใช้จ่ายครั้งแรก',function(s){return s.log.some(function(l){return l.p>0;});}],
+ ['log30','📚','นักบันทึกในตำนาน','บันทึกทริปรวม 30 ครั้ง',function(s){return s.log.length>=30;}]
+];
+
+/* ================= STATE ================= */
+function freshTrip(dir){return {dir:dir||'S',km:0,coins:0,up:{engine:0,cruise:0,radio:0,aircon:0,basket:0,combo:0},mood:80,cp:0,time:0,taps:0,earned:0,items:0,arrived:false,started:Date.now()};}
+function defState(){return {v:1,trip:freshTrip(),trips:0,ach:[],souv:{},stamps:{},cardsSeen:{},log:[],day:1,who:'b',spins:0,logCD:{},
+ stats:{taps:0,coins:0,items:0,durian:0,coffee:0,wc:0,gas:0,jamWin:0,jamPlay:0,duels:0,duelU:0,duelG:0,cards:0,photos:0,perfect:0,pats:0,petPats:0,comboFull:0,home:0,topSpeed:0,mood100:0,moodLow:0,rain:0,night:0,play:0,gacha:0,km:0},
+ set:{sfx:true,music:false,eco:false,u:'คุณลุง',g:'คุณหนู',pet:'cat',petName:'น้องเหมียว',car:'red'},last:Date.now()};}
+function merge(d,s){if(!s||typeof s!=='object')return d;var k;for(k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],s[k]);else d[k]=s[k];}for(k in s){if(d[k]===undefined)d[k]=s[k];}return d;}
+var S=defState();
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw)S=merge(defState(),JSON.parse(raw));}catch(e){}
+function save(){S.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+
+function souvCount(){var n=0;for(var k in S.souv)if(S.souv[k])n++;return n;}
+function maxUp(s){var m=0;for(var k in s.trip.up)m=Math.max(m,s.trip.up[k]);return m;}
+function minUp(s){var m=99;for(var k in s.trip.up)m=Math.min(m,s.trip.up[k]);return m;}
+function nm(t){return t.replace(/\{u\}/g,S.set.u).replace(/\{g\}/g,S.set.g);}
+function rand(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function fmt(n){n=Math.floor(n);return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmtTime(s){s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h>0?h+' ชม. '+m+' นาที':m+' นาที';}
+
+/* ================= FORMULAS ================= */
+var combo=0,comboIdle=9,buffCoffee=0,buffFuel=0;
+function starB(){return 1+0.25*S.trips;}
+function comboMax(){return 40+10*S.trip.up.combo;}
+function comboMul(){return 1+combo/40;}
+function moodMul(){var m=S.trip.mood;return m>=70?1.5:m>=35?1:0.6;}
+function coinMul(){return (1+0.25*S.trip.up.radio)*moodMul()*(1+0.5*S.trips);}
+function tapKm(){return 0.012*(1+0.35*S.trip.up.engine)*(buffCoffee>0?2:1)*comboMul()*starB();}
+function autoKmps(){return 0.014*(1+0.3*S.trip.up.cruise)*(buffFuel>0?2:1)*starB();}
+function upCost(u){return Math.floor(u.base*Math.pow(u.mul,S.trip.up[u.id]));}
+function gachaCost(){return 80+40*souvCount();}
+
+/* ================= AUDIO ================= */
+var AC=null,master=null,lastTapSnd=0;
+function audioInit(){
+ if(AC){if(AC.state==='suspended'&&AC.resume)AC.resume();return;}
+ var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{AC=new C();master=AC.createGain();master.gain.value=0.6;master.connect(AC.destination);}catch(e){AC=null;}
+}
+function tone(f,d,type,vol,delay,f2){
+ if(!AC)return;var t=AC.currentTime+(delay||0);
+ try{var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);
+ if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(vol||0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.02);}catch(e){}
+}
+function sfx(n){
+ if(!AC||!S.set.sfx)return;
+ if(n==='tap'){var now=Date.now();if(now-lastTapSnd<55)return;lastTapSnd=now;tone(300+Math.min(combo,80)*7,0.05,'square',0.025);}
+ else if(n==='coin'){tone(988,0.06,'square',0.04);tone(1319,0.12,'square',0.04,0.06);}
+ else if(n==='heart'){tone(660,0.08,'triangle',0.09);tone(990,0.14,'triangle',0.09,0.08);}
+ else if(n==='buy'){[523,659,784,1047].forEach(function(f,i){tone(f,0.08,'square',0.04,i*0.06);});}
+ else if(n==='ach'){[784,988,1175,1568].forEach(function(f,i){tone(f,0.12,'square',0.05,i*0.09);});}
+ else if(n==='cp'){[523,523,784,659,1047].forEach(function(f,i){tone(f,0.13,'square',0.045,i*0.11);});}
+ else if(n==='horn'){tone(220,0.3,'sawtooth',0.04);tone(277,0.3,'sawtooth',0.03);}
+ else if(n==='bad'){tone(400,0.35,'square',0.04,0,120);}
+ else if(n==='shot'){tone(2000,0.03,'square',0.04);tone(700,0.08,'square',0.04,0.04);}
+ else if(n==='pop'){tone(500,0.08,'square',0.04,0,900);}
+ else if(n==='boop'){tone(330,0.08,'triangle',0.09);}
+ else if(n==='win'){[659,784,880,1047,1319].forEach(function(f,i){tone(f,0.14,'square',0.045,i*0.1);});}
+}
+var MEL=[72,0,76,0,79,0,76,0,77,0,74,0,72,0,0,0,74,0,77,0,81,0,79,0,77,76,74,0,72,0,0,0,76,0,79,0,84,0,81,0,79,0,77,0,76,0,74,0,72,74,76,77,79,0,76,0,72,0,0,0,0,0,0,0];
+var BASS=[48,48,53,53,50,50,55,55,48,48,53,53,55,55,48,48];
+var mStep=0,mNext=0;
+function mtof(n){return 440*Math.pow(2,(n-69)/12);}
+function musicTick(){
+ if(!AC||!S.set.music)return;
+ if(mNext<AC.currentTime-0.5)mNext=AC.currentTime+0.05;
+ while(mNext<AC.currentTime+0.25){
+  var n=MEL[mStep%MEL.length];if(n)tone(mtof(n),0.13,'square',0.018,mNext-AC.currentTime);
+  if(mStep%4===0)tone(mtof(BASS[(mStep/4|0)%BASS.length]),0.25,'triangle',0.05,mNext-AC.currentTime);
+  mNext+=0.16;mStep++;
+ }
+}
+
+/* ================= SPRITES ================= */
+var PAL={K:'#1a1423',W:'#bde0fe',Y:'#ffe066',R:'#ff4d6d',G:'#495057',L:'#ced4da',S:'#ffd6a5',N:'#7a4a24',P:'#ff70a6',Q:'#212529',O:'#f08c00',w:'#ffffff',b:'#ffadad',g:'#40c057',T:'#e0a96d',C:'#4dabf7',J:'#364fc7',p:'#f783ac',y:'#ffd43b',o:'#ffa94d'};
+function mk(rows,pal){
+ var w=0,i,x,y;for(i=0;i<rows.length;i++)w=Math.max(w,rows[i].length);
+ var c=document.createElement('canvas');c.width=w;c.height=rows.length;var g=c.getContext('2d');
+ for(y=0;y<rows.length;y++)for(x=0;x<rows[y].length;x++){var ch=rows[y][x];if(ch!=='.'&&ch!==' '){g.fillStyle=(pal&&pal[ch])||PAL[ch]||'#f0f';g.fillRect(x,y,1,1);}}
+ return c;
+}
+function flipC(src){var c=document.createElement('canvas');c.width=src.width;c.height=src.height;var g=c.getContext('2d');g.translate(src.width,0);g.scale(-1,1);g.drawImage(src,0,0);return c;}
+var CAR_ROWS=[
+"...........KKKKKKKKKKKK..........",
+"..........KBBBBBBBBBBBBK.........",
+".........KBWWWWWWBWWWWWWK........",
+"........KBWWWWWWWBWWWWWWWK.......",
+"........KBWWWWWWWBWWWWWWWWK......",
+".......KBBWWWWWWWBWWWWWWWWWK.....",
+"..KKKKKBBBBBBBBBBBBBBBBBBBBBKKKK.",
+".KHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHK",
+"KRBBBBBBBBBBBBBBBKBBBBBBBBBBBBBYK",
+"KBBBBBBBBBBBBBBBBKBBBBBBBBBBBBBBK",
+"KDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDK",
+"KDDD.......DDDDDDDDDDD.......DDDK",
+".KKK.......KKKKKKKKKKK.......KKK."];
+var carCache={},carFlipCache={};
+function carSpr(key){if(!carCache[key]){var c=CARS[key]||CARS.red;var p={};for(var k in PAL)p[k]=PAL[k];p.B=c.B;p.D=c.D;p.H=c.H;carCache[key]=mk(CAR_ROWS,p);}return carCache[key];}
+function carFlip(key){if(!carFlipCache[key])carFlipCache[key]=flipC(carSpr(key));return carFlipCache[key];}
+var WHEEL=[mk(["..KKKK..",".KGGGGK.","KGGLLGGK","KGLKKLGK","KGLKKLGK","KGGLLGGK",".KGGGGK.","..KKKK.."]),
+ mk(["..KKKK..",".KGGLGK.","KGGGLGGK","KLLKKGGK","KGGKKLLK","KGGLGGGK",".KGLGGK.","..KKKK.."])];
+var HEAD_G=mk(["PNNNN.","NNNNNN","NNSSSS","NSSKSK","NSSbSS"]);
+var HEAD_U=mk([".KKKK.","KKKKKK","KSSSSS","KSQQSQ","KSSSSS"]);
+var PETS={
+ cat:mk(["K....K..","KoK.KoK.","KooooooK","KoKooKoK","KoobooobK",".KooooK.","..KKKK.."]),
+ dog:mk([".KKKKKK.","KNTTTTNK","KNKTTKNK","KNTTTTNK",".KTQQTK.",".KTTTTK.","..KKKK.."]),
+ rabbit:mk([".KK..KK.",".KbK.KbK",".KwK.KwK","KwwwwwwK","KwKwwKwK","KwwbbwwK",".KwwwwK.","..KKKK.."])
+};
+var SPR={
+ coin:[mk(["..KKKK..",".KyyyyK.","KyywyyyK","KywyyOyK","KywyyOyK","KyyyyOyK",".KyOOOK.","..KKKK.."]),mk(["...KK...","..KyyK..","..KwyK..","..KwOK..","..KwOK..","..KyOK..","..KyOK..","...KK..."])],
+ heart:mk([".KK..KK.","KRRKKRRK","KRwRRRRK","KRRRRRRK",".KRRRRK.","..KRRK..","...KK..."]),
+ coffee:mk(["..w.w...",".w.w....","KKKKKK..","KwwwwKKK","KNNNNK.K","KNNNNKKK","KNNNNK..",".KKKK..."]),
+ pine:mk(["..g.g...","...gg...","..gggg..",".KKKKKK.","KyOyOyOK","KOyOyOyK","KyOyOyOK","KOyOyOyK",".KKKKKK."]),
+ mango:mk(["..yyyy..",".yyyyyo.",".wwwwww.","wwwwwwww","KLLLLLLK",".KKKKKK."]),
+ bag:mk(["..KKKK..","...KK...","..KyyK..",".KyyyyK.","KyyOyyyK","KyOOOyyK","KyyOyyyK",".KKKKKK."]),
+ durian:mk(["...gg...",".K.KK.K.","KyKyyKyK",".KyOyOK.","KyOyOyyK",".KyOyOK.","KyKyyKyK",".K.KK.K."]),
+ manU:mk(["..KKKK..",".KKKKKK.",".KSSSSK.",".KQQSQQ.",".KSSSSK.","..KSSK..",".KCCCCK.","KCCCCCCK","KSCCCCSK",".KCCCCK.",".KJJJJK.",".KJKKJK.",".KJK.KJ.",".KK..KK."]),
+ manG:mk(["..NNNN..",".NNNNNNP","NNSSSSNP","NNSKSKN.","NNSbSbN.",".NSSSSN.","..KppK..",".KppppK.","KSppppSK",".KppppK.","KppppppK",".KKSSKK.","..KS.SK..","..KK.KK."]),
+ cloud:mk(["....wwww......","..wwwwwwww....",".wwwwwwwwwwww.","wwwwwwwwwwwwww"])
+};
+
+/* ================= CANVAS ================= */
+var cv=$('stage'),ctx=cv.getContext('2d'),K=2,cvRect=null;
+function smoothOff(){ctx.imageSmoothingEnabled=false;ctx.webkitImageSmoothingEnabled=false;ctx.mozImageSmoothingEnabled=false;}
+function fit(){
+ var wrap=$('stageWrap'),ww=wrap.clientWidth,wh=wrap.clientHeight;
+ var cw=ww,ch=ww*9/16;if(ch>wh){ch=wh;cw=wh*16/9;}
+ cv.style.width=Math.floor(cw)+'px';cv.style.height=Math.floor(ch)+'px';
+ var dpr=window.devicePixelRatio||1;
+ K=Math.max(1,Math.min(S.set.eco?2:4,Math.round(cw*dpr/W)));
+ cv.width=W*K;cv.height=H*K;ctx.setTransform(K,0,0,K,0,0);smoothOff();
+ cvRect=cv.getBoundingClientRect();
+}
+function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+function D(img,x,y,s){s=s||2;ctx.drawImage(img,Math.round(x),Math.round(y),img.width*s,img.height*s);}
+function txt(t,x,y,size,col,align,outline){
+ ctx.font='600 '+size+'px '+FONT;ctx.textAlign=align||'center';ctx.textBaseline='middle';
+ if(outline!==false){ctx.lineWidth=Math.max(2,size/4);ctx.strokeStyle='#14111f';ctx.lineJoin='round';ctx.strokeText(t,x,y);}
+ ctx.fillStyle=col||'#fff';ctx.fillText(t,x,y);
+}
+
+/* far strips per biome (pre-rendered, tileable) */
+var FAR={};
+function buildFar(){
+ function strip(fn){var c=document.createElement('canvas');c.width=320;c.height=60;fn(c.getContext('2d'));return c;}
+ FAR.country=strip(function(g){
+  for(var x=0;x<320;x+=2){var h=22+Math.round((Math.sin(x/320*Math.PI*4)*10+Math.sin(x/320*Math.PI*10+1)*6)/2)*2;g.fillStyle='#5c9e6e';g.fillRect(x,60-h-8,2,h+8);
+   var h2=12+Math.round((Math.sin(x/320*Math.PI*6+2)*6+Math.sin(x/320*Math.PI*14)*3)/2)*2;g.fillStyle='#3f7d4f';g.fillRect(x,60-h2,2,h2);}
+ });
+ FAR.city=strip(function(g){
+  var x=0,i=0;while(x<320){var w=[14,20,12,18,24,16][i%6],h=[30,44,22,52,36,26][(i*7)%6];g.fillStyle=['#6c7a96','#5a6788','#7d8aa8'][i%3];g.fillRect(x,60-h,w,h);
+   g.fillStyle='#a9b4cc';for(var yy=60-h+4;yy<58;yy+=6)for(var xx=x+2;xx<x+w-2;xx+=4)g.fillRect(xx,yy,2,2);x+=w+2;i++;}
+ });
+ FAR.salt=strip(function(g){
+  g.fillStyle='#8fb996';g.fillRect(0,48,320,12);
+  for(var x=0;x<320;x+=40){g.fillStyle='#4f7a52';g.fillRect(x+10,34,2,14);g.fillRect(x+6,30,10,6);g.fillRect(x+28,38,2,10);g.fillRect(x+25,35,8,4);}
+ });
+ FAR.sea=strip(function(g){
+  g.fillStyle='#1c7ed6';g.fillRect(0,36,320,24);g.fillStyle='#4dabf7';for(var x=0;x<320;x+=16)g.fillRect(x,40+(x%32?4:0),8,2);
+  g.fillStyle='#4f8a6a';g.fillRect(40,28,30,8);g.fillRect(46,24,16,4);g.fillRect(200,30,44,6);g.fillRect(210,24,20,6);g.fillRect(216,20,8,4);
+ });
+}
+var GROUND={country:['#69b34c','#8fd16a'],city:['#7a8a6a','#95a37f'],salt:['#d8e2dc','#f1f3f5'],sea:['#f4d58d','#ffe8a3']};
+
+/* ================= RUNTIME ================= */
+var mode='drive',t=0,scrollX=0,scrollV=40,speedKmh=50,tapAcc=0,tapRate=0,carBump=0;
+var items=[],objs=[],traffic=[],parts=[],floats=[],specials=[],clouds=[];
+var bubble=null,banner=null,itemT=3,evT=50,trafT=4,midNext=0,chatT=8,patCD=0,rain=0,signFor=-1,achT=0,saveT=0,hudT=0,flash=0,shake=0;
+var jam=null,photo=null,lastFrame=0,lastActive=Date.now();
+for(var ci=0;ci<4;ci++)clouds.push({x:ci*95+rand(0,40),y:rand(8,46),s:rand(0.6,1.2)});
+
+var CAR_X=56,CAR_Y=126;
+function biome(){if(dirN())return mode==='arrived'?'country':biomeAt(TRIP_KM-S.trip.km);return mode==='arrived'?'sea':biomeAt(S.trip.km);}
+
+/* ================= GAME ACTIONS ================= */
+function addCoins(n){S.trip.coins+=n;S.trip.earned+=n;S.stats.coins+=n;}
+function addMood(n){S.trip.mood=Math.max(0,Math.min(100,S.trip.mood+n));if(S.trip.mood>=100)S.stats.mood100=1;}
+function addKm(d,src){
+ var T=S.trip;if(T.arrived)return;
+ if(gpsMode()&&src!=='gps')return;
+ d=Math.min(d,TRIP_KM-T.km);
+ T.km+=d;S.stats.km+=d;addCoins(d*(gpsMode()?6*(1+0.3*T.up.cruise):2)*coinMul());
+ while(T.cp+1<RT.length&&T.km>=RT[T.cp+1].km){T.cp++;reachCP(T.cp);}
+ if(T.km>=TRIP_KM&&!T.arrived)arrive();
+}
+function reachCP(i){
+ var cp=RT[i];S.stamps[cp.name]=1;
+ var bonus=Math.floor(40*i*coinMul());addCoins(bonus);
+ banner={t:4.5,a:'📍 '+cp.name+' '+cp.ic,b:cp.note+'  +'+fmt(bonus)+' 🪙'};
+ sfx('cp');burst(160,40,'#ffd166',24);
+ if(i===7&&!dirN())say('g','ทะเลลลล!! 🌊');if(i===10&&dirN())say('g','ใกล้บ้านแล้ว~');
+}
+function floatTxt(x,y,s,c,size){if(floats.length>40)floats.shift();floats.push({x:x,y:y,s:s,c:c||'#ffd166',t:1,size:size||9});}
+function burst(x,y,c,n){for(var i=0;i<n;i++){if(parts.length>160)parts.shift();var a=Math.random()*6.28,v=rand(30,110);parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,t:rand(0.5,1),c:c||pick(['#ffd166','#ff70a6','#4ecdc4','#fff']),s:pick([2,2,3])});}}
+function say(who,text,dur){bubble={who:who,s:text,t:dur||2.6};}
+
+var TALK={
+ gHappy:['เย้~ ใกล้ถึงแล้ว!','วิวสวยจัง!','ขับเก่งมากเลย!','ร้องเพลงกันมะ~','ทะเลรอเราอยู่!','หิวขนมนิดนึง~','รักนะ ♥'],
+ gMeh:['ถึงยังอะ?','อีกกี่โลอะ?','เปิดเพลงหน่อย','เบื่อแล้วอ่ะ','แวะเซเว่นมะ?'],
+ gSad:['ร้อนนน!','หิวแล้วนะ!!','เมื่อไหร่จะถึงงง','งอนแล้ว ฮึ่ม!','แวะปั๊มหน่อยสิ!','ไม่คุยด้วยละ!'],
+ gPat:['หึๆ ♥','ดีขึ้นละ','อุ๊ย~','เขินนะ!','อีกๆ','ใจดีจัง'],
+ u:['อืม','...','ขับต่อนะ','หิวก็บอก','จับแน่นๆ','ใกล้แล้ว','ตามใจ','ครับผม','เดี๋ยวแวะให้'],
+ cat:['เมี้ยว!','งื้ดด~','ขอขนม!','ครืดด~'],dog:['โฮ่ง!','แฮ่กๆ','ขอเล่นด้วย!','วู้ว!'],rabbit:['ฟุดฟิด','กระโดดดึ๋ง!','ขอแครอท!','...ฟุด']
+};
+
+function spawnItem(){
+ var r=Math.random()*100,k;
+ if(r<1.2)k='durian';else if(r<9)k='bag';else if(r<17)k='coffee';else if(r<31)k='heart';else if(r<46)k=pick(['pine','mango']);else k='coin';
+ items.push({k:k,x:W+10,y:rand(28,96),ph:Math.random()*6,big:k==='durian'});
+}
+function collect(it){
+ S.stats.items++;S.trip.items++;var x=it.x+8,y=it.y+8,m=coinMul(),v;
+ if(it.k==='coin'){v=Math.ceil(5*m);addCoins(v);floatTxt(x,y,'+'+fmt(v)+'🪙');sfx('coin');burst(x,y,'#ffd166',6);}
+ else if(it.k==='bag'){v=Math.ceil(30*m);addCoins(v);floatTxt(x,y,'+'+fmt(v)+'🪙','#ffd166',11);sfx('buy');burst(x,y,'#ffd166',14);}
+ else if(it.k==='heart'){addMood(10);v=Math.ceil(3*m);addCoins(v);floatTxt(x,y,'♥ +10','#ff70a6');sfx('heart');burst(x,y,'#ff70a6',8);say('g',pick(TALK.gPat));}
+ else if(it.k==='coffee'){buffCoffee=Math.max(buffCoffee,0)+30;S.stats.coffee++;floatTxt(x,y,'☕ แรง x2!','#4ecdc4',11);sfx('buy');burst(x,y,'#c08552',8);say('u','...ขมดี');}
+ else if(it.k==='pine'||it.k==='mango'){addMood(18);v=Math.ceil(8*m);addCoins(v);floatTxt(x,y,'อร่อย! ♥+18','#ff70a6');sfx('heart');burst(x,y,'#ffd43b',8);say('g',pick(['อร่อยอ่ะ!','ง่ำๆ','ขอบคุณน้า~']));}
+ else if(it.k==='durian'){S.stats.durian++;v=Math.ceil(200*m);addCoins(v);floatTxt(x,y,'👑 ทุเรียนทองคำ! +'+fmt(v),'#ffd166',12);sfx('win');burst(x,y,'#ffd166',40);shake=0.4;
+  setTimeout(function(){gachaRoll(true);},400);}
+}
+function tapGas(x,y){
+ var T=S.trip,d=tapKm();
+ S.stats.taps++;T.taps++;tapAcc+=d;
+ combo=Math.min(comboMax(),combo+1);comboIdle=0;
+ if(combo>=comboMax())S.stats.comboFull=1;
+ if(mode!=='arrived')addKm(d);
+ var c=coinMul()*(1+combo/80)*(gpsMode()?(1+0.35*T.up.engine)*(buffCoffee>0?2:1):1);addCoins(c);
+ carBump=2;sfx('tap');
+ if(Math.random()<0.5)floatTxt(x,y,'+'+(c<10?c.toFixed(1):fmt(c)),'#ffd166',8);
+ parts.push({x:x,y:y,vx:rand(-20,20),vy:-40,t:0.4,c:'#fff',s:2});
+ parts.push({x:CAR_X+2,y:CAR_Y+20,vx:-rand(30,60),vy:-rand(5,20),t:0.6,c:'#ced4da',s:3});
+}
+function tapAt(x,y){
+ audioInit();lastActive=Date.now();
+ if(mode==='duel')return;
+ if(mode==='photo'){photoShot();return;}
+ if(mode==='jam'){jam.n++;S.stats.taps++;carBump=2;sfx('tap');floatTxt(x,y,'💨','#fff',10);burst(x,y,'#fff',2);if(jam.n>=jam.need)endJam(true);return;}
+ var i;
+ for(i=specials.length-1;i>=0;i--){var sp=specials[i];if(x>sp.x-6&&x<sp.x+48&&y>sp.y-10&&y<sp.y+40){specials.splice(i,1);openSpecial(sp.k);return;}}
+ for(i=items.length-1;i>=0;i--){var it=items[i],cx=it.x+8,cy=it.y+8,dx=x-cx,dy=y-cy;if(dx*dx+dy*dy<(it.big?22*22:18*18)){items.splice(i,1);collect(it);return;}}
+ var cy0=CAR_Y;
+ if(S.set.pet!=='none'&&x>CAR_X+24&&x<CAR_X+48&&y>cy0-20&&y<cy0+2){S.stats.petPats++;var pt=TALK[S.set.pet]||TALK.cat;say('p',pick(pt));sfx('pop');burst(CAR_X+36,cy0-10,'#ff70a6',6);addCoins(coinMul());return;}
+ if(x>CAR_X+16&&x<CAR_X+36&&y>cy0-4&&y<cy0+16&&patCD<=0){patCD=0.25;S.stats.pats++;addMood(5);say('g',pick(TALK.gPat),1.5);sfx('heart');burst(CAR_X+28,cy0+4,'#ff70a6',5);floatTxt(CAR_X+28,cy0-6,'♥','#ff70a6',12);return;}
+ if(x>CAR_X+36&&x<CAR_X+56&&y>cy0-4&&y<cy0+16){say('u',pick(TALK.u),1.6);sfx('boop');return;}
+ if(mode==='arrived'){var c=coinMul()*2;addCoins(c);S.stats.taps++;floatTxt(x,y,'+'+fmt(c),'#ffd166',8);burst(x,y,null,4);sfx('tap');return;}
+ tapGas(x,y);
+}
+
+/* ---------- events ---------- */
+var SPECIAL_DEF={gas:['⛽','แวะปั๊ม'],card:['💌','การ์ดคู่'],duel:['⚔️','ดวลนิ้ว!'],photo:['📸','จุดชมวิว'],shop:['🎁','ร้านของฝาก']};
+function triggerEvent(){
+ var b=biome(),pool=[['gas',3],['card',3],['duel',2],['photo',b==='sea'?4:2],['shop',1.5],['jam',b==='city'?5:1],['rain',1]];
+ var tot=0,i;for(i=0;i<pool.length;i++)tot+=pool[i][1];var r=Math.random()*tot;
+ for(i=0;i<pool.length;i++){r-=pool[i][1];if(r<=0)break;}
+ var k=pool[Math.min(i,pool.length-1)][0];
+ if(k==='jam')startJam();
+ else if(k==='rain'){if(rain<=0){rain=rand(40,70);S.stats.rain++;toast('🌧️ ฝนตก! ของลอยมาเยอะขึ้น');say('g','ฝนตกแล้ว~');}}
+ else {specials.push({k:k,x:W+10,y:68});sfx('pop');}
+}
+function openSpecial(k){
+ sfx('pop');
+ if(k==='gas')openGas();else if(k==='card')openCard(true);else if(k==='duel')startDuel();else if(k==='photo')startPhoto();else if(k==='shop')openSouv(true);
+}
+function startJam(){
+ mode='jam';jam={t:9,need:22+6*S.trips+Math.floor(S.trip.km/40),n:0,cars:[{x:150,c:pick(['blue','yellow','white','mint'])},{x:222,c:pick(['black','pink','red'])},{x:294,c:pick(['blue','white'])}]};
+ S.stats.jamPlay++;sfx('horn');toast('🚗🚗🚗 รถติด! จิ้มรัวๆ ฝ่าไปให้ได้!');say('g','รถติดอีกแล้วว');
+}
+function endJam(ok){
+ if(!jam)return;var m=coinMul();
+ if(ok){var v=Math.ceil(60*m);addCoins(v);S.stats.jamWin++;toast('💨 ฝ่ารถติดสำเร็จ! +'+fmt(v)+' 🪙');sfx('win');burst(160,90,null,30);addKm(1.5);}
+ else{var v2=Math.ceil(10*m);addCoins(v2);toast('😮‍💨 ติดหนึบ... ไม่เป็นไร +'+fmt(v2)+' 🪙');sfx('bad');addMood(-8);}
+ jam=null;mode='drive';
+}
+function startPhoto(){mode='photo';photo={shots:3,res:[],mt:0,sp:1.3,cool:0.6,fl:0,score:0};toast('📸 แตะตอนเข็มอยู่ตรงกลาง!');}
+function photoShot(){
+ if(!photo||photo.cool>0)return;
+ var p=Math.sin(photo.mt*Math.PI),d=Math.abs(p),m=coinMul(),r;
+ if(d<0.12){r='PERFECT!';photo.score+=40;S.stats.perfect++;burst(160,90,'#ffd166',20);}
+ else if(d<0.35){r='GOOD';photo.score+=15;}else r='เบลอ~';
+ photo.res.push(r);photo.fl=0.2;photo.cool=0.7;photo.sp+=0.35;S.stats.photos++;sfx('shot');floatTxt(160,70,r,r==='PERFECT!'?'#ffd166':'#fff',14);
+ if(photo.res.length>=photo.shots){var v=Math.ceil(photo.score*m);setTimeout(function(){addCoins(v);toast('📸 ได้รูปสวย '+photo.res.filter(function(x){return x!=='เบลอ~';}).length+'/3 ใบ  +'+fmt(v)+' 🪙');say('g',v>60?'รูปนี้สวยมาก!':'ถ่ายใหม่ได้มะ~');photo=null;mode='drive';},700);photo.cool=9;}
+}
+
+/* ---------- duel ---------- */
+var duel=null;
+function startDuel(){
+ mode='duel';duel={st:'count',t:3,L:0,R:0};
+ $('duelLn').textContent=S.set.u;$('duelRn').textContent=S.set.g;$('duelLc').textContent='0';$('duelRc').textContent='0';
+ $('duelMsg').textContent='เตรียมตัว... 3';$('duelMsg').style.display='block';$('duelClose').style.display='none';$('duel').className='open';
+}
+function duelTap(cx){
+ if(!duel||duel.st!=='go')return;
+ if(cx<window.innerWidth/2){duel.L++;$('duelLc').textContent=duel.L;flashHalf('duelL');}else{duel.R++;$('duelRc').textContent=duel.R;flashHalf('duelR');}
+ sfx('tap');
+}
+function flashHalf(id){var e=$(id);e.className='half '+(id==='duelL'?'L':'R')+' hit';setTimeout(function(){e.className='half '+(id==='duelL'?'L':'R');},50);}
+function duelUpdate(dt){
+ if(!duel)return;duel.t-=dt;
+ if(duel.st==='count'){var n=Math.ceil(duel.t);$('duelMsg').textContent=n>0?('เตรียมตัว... '+n):'';if(duel.t<=0){duel.st='go';duel.t=6;$('duelMsg').textContent='จิ้ม!!!';sfx('horn');}}
+ else if(duel.st==='go'){$('duelMsg').textContent='จิ้ม!!! '+Math.ceil(duel.t);if(duel.t<=0){duel.st='end';var w=duel.L>duel.R?'U':duel.R>duel.L?'G':'T';S.stats.duels++;
+   if(w==='U')S.stats.duelU++;else if(w==='G')S.stats.duelG++;
+   var v=Math.ceil((duel.L+duel.R)*coinMul());addCoins(v);
+   $('duelMsg').innerHTML=(w==='T'?'เสมอ! 🤝':('🏆 '+(w==='U'?S.set.u:S.set.g)+' ชนะ!'))+'<br><span style="font-size:20px">'+duel.L+' : '+duel.R+'  •  +'+fmt(v)+' 🪙</span>';
+   $('duelClose').style.display='block';sfx('win');}}
+}
+$('duelClose').onclick=function(){$('duel').className='';duel=null;mode='drive';var w=S.stats;say('g',pick(['อีกรอบ!','เก่งนี่~','ไม่ยอมนะ!']));};
+$('duel').addEventListener('touchstart',function(e){e.preventDefault();if(e.target.id==='duelClose'){$('duelClose').onclick();return;}for(var i=0;i<e.changedTouches.length;i++)duelTap(e.changedTouches[i].clientX);},{passive:false});
+$('duel').addEventListener('mousedown',function(e){if(e.target.id==='duelClose')return;duelTap(e.clientX);});
+
+/* ---------- arrival ---------- */
+function arrive(){
+ var T=S.trip;T.arrived=true;mode='arrived';S.trips++;items=[];specials=[];
+ if(dirN())S.stats.home++;
+ banner={t:6,a:'🎉 ถึง'+destName()+' แล้ว!',b:dirN()?'กลับถึงบ้านปลอดภัย เก่งมากทั้งคู่!':'เก่งมาก ทั้งคู่เลย!'};sfx('win');burst(160,60,null,60);
+ save();setTimeout(openReceipt,2200);
+}
+function newTrip(dir){S.trip=freshTrip(dir);buildRoute();dotsBuilt=false;gps.fresh=true;mode='drive';banner=null;items=[];specials=[];combo=0;buffCoffee=0;buffFuel=0;evT=45;signFor=-1;save();closeModal();toast((dir==='N'?'🏠 ทริปขากลับ!':'🚗 ทริปใหม่!')+' โบนัสดาว ⭐x'+S.trips+' (เร็วขึ้น เหรียญเยอะขึ้น)');updHud();}
+
+/* ================= UPDATE ================= */
+function update(dt){
+ var T=S.trip;t+=dt;S.stats.play+=dt;T.time+=dt;
+ if(modalOpen()&&mode==='drive'){}
+ comboIdle+=dt;if(comboIdle>0.6)combo=Math.max(0,combo-dt*(16/(1+0.25*T.up.combo)));
+ if(buffCoffee>0)buffCoffee-=dt;if(buffFuel>0)buffFuel-=dt;if(patCD>0)patCD-=dt;if(rain>0)rain-=dt;
+ tapRate=tapRate*Math.exp(-dt*1.5)+tapAcc*1.5;tapAcc=0;
+ var tgt;
+ if(gpsMode()){
+  if(gps.fixAt&&Date.now()-gps.fixAt>20000)gps.kmh*=Math.exp(-dt*0.3);
+  speedKmh+=(gps.kmh-speedKmh)*Math.min(1,dt*2);
+  tgt=(mode==='arrived'||mode==='jam')?0:mode==='photo'?25:Math.min(300,(speedKmh<3?0:20+speedKmh*1.6)+combo*3);
+ }else{
+  var auto=(mode==='drive'||mode==='duel')?autoKmps():mode==='photo'?autoKmps()*0.4:0;
+  if(!T.arrived)addKm(auto*dt);
+  var raw=(auto+tapRate)*3600;
+  var kmh=raw<=50?raw:50+130*(1-Math.exp(-(raw-50)/400));
+  speedKmh+=(kmh-speedKmh)*Math.min(1,dt*3);
+  if(speedKmh>S.stats.topSpeed&&mode==='drive')S.stats.topSpeed=speedKmh;
+  tgt=(mode==='arrived'||mode==='jam')?0:mode==='photo'?25:30+Math.min(280,raw*0.8);
+ }
+ scrollV+=(tgt-scrollV)*Math.min(1,dt*2.5);scrollX+=scrollV*dt;
+ if(carBump>0)carBump=Math.max(0,carBump-dt*14);
+ if(shake>0)shake-=dt;if(flash>0)flash-=dt;
+ // mood
+ if(mode!=='arrived'){addMood(-dt*0.2/(1+0.25*T.up.aircon)*(rain>0?1.3:1));}else addMood(dt*3);
+ if(T.mood<10)S.stats.moodLow=1;
+ // chatter
+ chatT-=dt;if(chatT<=0&&!bubble){var m=T.mood;
+  if(m<35&&Math.random()<0.75)say('g',pick(TALK.gSad));else if(Math.random()<0.6)say('g',pick(m>=70?TALK.gHappy:TALK.gMeh));
+  else if(Math.random()<0.6)say('u',pick(TALK.u));else if(S.set.pet!=='none')say('p',pick(TALK[S.set.pet]||TALK.cat));
+  chatT=m<35?rand(8,14):rand(14,26);}
+ if(bubble){bubble.t-=dt;if(bubble.t<=0)bubble=null;}
+ if(banner){banner.t-=dt;if(banner.t<=0)banner=null;}
+ // items
+ if(mode==='drive'||mode==='photo'){itemT-=dt;if(itemT<=0){spawnItem();itemT=rand(2.2,4.5)/(1+0.2*T.up.basket)*(rain>0?0.5:1);}}
+ var iv=scrollV*0.45+16,i;
+ for(i=items.length-1;i>=0;i--){var it=items[i];it.x-=iv*dt;it.ph+=dt*3;if(it.x<-20)items.splice(i,1);}
+ // specials
+ for(i=specials.length-1;i>=0;i--){specials[i].x-=Math.min(scrollV*0.55,32)*dt;if(specials[i].x<-50)specials.splice(i,1);}
+ // events
+ if(mode==='drive'&&!modalOpen()&&!T.arrived){evT-=dt;if(evT<=0){triggerEvent();evT=rand(55,110);}}
+ if(mode==='jam'&&jam){jam.t-=dt;if(jam.t<=0)endJam(false);}
+ if(mode==='photo'&&photo){photo.mt+=dt*photo.sp;if(photo.cool>0)photo.cool-=dt;if(photo.fl>0)photo.fl-=dt;}
+ if(mode==='duel')duelUpdate(dt);
+ // checkpoint sign
+ var nx=T.cp+1;if(nx<RT.length&&signFor!==nx&&RT[nx].km-T.km<1.2&&mode!=='arrived'){signFor=nx;objs.push({k:'sign',x:W+10,name:RT[nx].name});}
+ // mid objects
+ midNext-=scrollV*0.55*dt;
+ if(midNext<=0&&mode!=='arrived'){spawnMid();midNext=rand(26,80);}
+ for(i=objs.length-1;i>=0;i--){objs[i].x-=scrollV*0.55*dt;if(objs[i].x<-60)objs.splice(i,1);}
+ // traffic
+ trafT-=dt;if(trafT<=0&&mode!=='arrived'){traffic.push({x:W+20,c:pick(['blue','yellow','white','mint','black','pink','gold','red']),v:rand(90,150)});trafT=biome()==='city'?rand(1.5,4):rand(4,10);}
+ for(i=traffic.length-1;i>=0;i--){traffic[i].x-=(traffic[i].v+scrollV)*dt;if(traffic[i].x<-80)traffic.splice(i,1);}
+ if(jam){for(i=0;i<jam.cars.length;i++){}}
+ // particles
+ for(i=parts.length-1;i>=0;i--){var p=parts[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;if(p.t<=0)parts.splice(i,1);}
+ for(i=floats.length-1;i>=0;i--){var f=floats[i];f.t-=dt;f.y-=22*dt;if(f.t<=0)floats.splice(i,1);}
+ for(i=0;i<clouds.length;i++){var c=clouds[i];c.x-=(4+scrollV*0.04)*c.s*dt;if(c.x<-40){c.x=W+rand(0,60);c.y=rand(8,46);}}
+ if(mode==='arrived'&&Math.random()<dt*1.2)burst(rand(60,260),rand(20,60),null,18);
+ var hr=new Date().getHours();if(hr>=19||hr<5)S.stats.night=1;
+ musicTick();
+ achT-=dt;if(achT<=0){achT=0.6;checkAch();}
+ saveT-=dt;if(saveT<=0){saveT=4;save();}
+ hudT-=dt;if(hudT<=0){hudT=0.2;updHud();}
+}
+var MID={country:[['tree',4],['pole',2],['house',2],['buffalo',1],['tree2',2]],city:[['bld',6],['pole',2],['tree',1],['shop',2]],salt:[['salt',4],['mill',2],['tala',3],['house',1]],sea:[['palm',5],['umb',2],['palm',2],['hut',1]]};
+function spawnMid(){
+ var tb=MID[biome()],tot=0,i;for(i=0;i<tb.length;i++)tot+=tb[i][1];var r=Math.random()*tot;for(i=0;i<tb.length;i++){r-=tb[i][1];if(r<=0)break;}
+ var k=tb[Math.min(i,tb.length-1)][0];objs.push({k:k,x:W+10,h:Math.round(rand(18,40)/2)*2,w:Math.round(rand(16,28)/2)*2,c:pick(['#e9c46a','#f4a261','#a8dadc','#cdb4db','#b5e48c','#ffafcc']),ph:Math.random()*6});
+}
+
+/* ================= RENDER ================= */
+function skyCols(){
+ var h=new Date().getHours()+new Date().getMinutes()/60;
+ if(h>=5&&h<7)return ['#7b5ea7','#c77dff','#ffb3c6','#ffd6a5'];
+ if(h>=7&&h<16)return ['#3a86ff','#4dabf7','#74c0fc','#a5d8ff'];
+ if(h>=16&&h<18)return ['#4361ee','#7b9cff','#ffb38a','#ffd6a5'];
+ if(h>=18&&h<19.3)return ['#3c1f6e','#7b3f9e','#ff6f91','#ffb38a'];
+ return ['#070b24','#0b1033','#16195a','#2b2d6e'];
+}
+function isNight(){var h=new Date().getHours()+new Date().getMinutes()/60;return h>=19.3||h<5;}
+function drawObj(o){
+ var x=o.x,y=122;
+ switch(o.k){
+ case 'tree':R(x+6,y-12,4,12,'#7f4f24');R(x,y-28,16,16,'#2b9348');R(x+2,y-32,12,4,'#55a630');R(x+3,y-26,4,4,'#80b918');break;
+ case 'tree2':R(x+4,y-8,4,8,'#7f4f24');R(x,y-18,12,10,'#40916c');R(x+2,y-22,8,4,'#52b788');break;
+ case 'pole':R(x,y-44,2,44,'#868e96');R(x-6,y-42,14,2,'#868e96');R(x-6,y-44,2,2,'#495057');R(x+6,y-44,2,2,'#495057');break;
+ case 'house':R(x,y-14,24,14,'#9c6644');R(x-2,y-16,28,2,'#7f2f16');R(x+2,y-20,20,4,'#9b2226');R(x+6,y-24,12,4,'#9b2226');R(x+10,y-8,6,8,'#3d2314');R(x+2,y-12,5,4,isNight()?'#ffd43b':'#bde0fe');break;
+ case 'buffalo':var bb=Math.sin(t*2+o.ph)>0?0:1;R(x,y-10+bb,18,8,'#495057');R(x+14,y-14+bb,8,6,'#495057');R(x+13,y-16+bb,2,2,'#e9ecef');R(x+21,y-16+bb,2,2,'#e9ecef');R(x+2,y-2,2,2,'#343a40');R(x+12,y-2,2,2,'#343a40');R(x+18,y-12+bb,2,2,'#111');break;
+ case 'bld':R(x,y-o.h-14,o.w,o.h+14,o.c);var wc=isNight()?'#ffd43b':'#495057';for(var yy=y-o.h-10;yy<y-4;yy+=6)for(var xx=x+2;xx<x+o.w-3;xx+=5)R(xx,yy,3,3,wc);break;
+ case 'shop':R(x,y-18,26,18,'#f8f9fa');for(var s=0;s<26;s+=6)R(x+s,y-22,3,5,'#e63946'),R(x+s+3,y-22,3,5,'#fff');R(x+4,y-14,8,14,'#4dabf7');R(x+15,y-12,8,6,isNight()?'#ffd43b':'#bde0fe');break;
+ case 'salt':R(x,y-4,22,4,'#f8f9fa');R(x+3,y-8,16,4,'#f1f3f5');R(x+6,y-11,10,3,'#fff');R(x+9,y-13,4,2,'#fff');break;
+ case 'mill':R(x+7,y-30,3,30,'#adb5bd');var f=Math.floor(t*4+o.ph)%2;if(f){R(x-3,y-33,23,3,'#f1f3f5');R(x+7,y-43,3,23,'#f1f3f5');}else{R(x+1,y-39,3,3,'#f1f3f5');R(x+4,y-36,3,3,'#f1f3f5');R(x+10,y-30,3,3,'#f1f3f5');R(x+13,y-27,3,3,'#f1f3f5');R(x+13,y-39,3,3,'#f1f3f5');R(x+10,y-36,3,3,'#f1f3f5');R(x+4,y-30,3,3,'#f1f3f5');R(x+1,y-27,3,3,'#f1f3f5');}R(x+6,y-34,5,5,'#e63946');break;
+ case 'tala':R(x+6,y-44,2,44,'#6f4518');R(x-2,y-50,18,6,'#2d6a4f');R(x,y-54,14,4,'#40916c');R(x-4,y-46,4,4,'#2d6a4f');R(x+14,y-46,4,4,'#2d6a4f');R(x+4,y-46,6,3,'#5c3a21');break;
+ case 'palm':var sw=Math.round(Math.sin(t*1.5+o.ph));for(var i=0;i<8;i++)R(x+(i>4?1:0)+(i>6?1:0),y-4*i-4,4,4,i%2?'#8d5524':'#a0692e');R(x-9+sw,y-36,24,3,'#2b9348');R(x-12+sw,y-34,4,4,'#2b9348');R(x+13+sw,y-34,4,4,'#2b9348');R(x-4+sw,y-40,14,4,'#55a630');R(x+1,y-33,3,3,'#5c3a21');break;
+ case 'umb':R(x+8,y-18,2,18,'#dee2e6');R(x,y-22,18,4,o.c);R(x+3,y-24,12,2,o.c);R(x+3,y-22,4,4,'#fff');R(x+11,y-22,4,4,'#fff');break;
+ case 'hut':R(x,y-12,22,12,'#d4a373');R(x-3,y-18,28,6,'#bc6c25');R(x+8,y-8,6,8,'#6f4518');break;
+ case 'sign':R(x+10,y-40,3,40,'#868e96');R(x+34,y-40,3,40,'#868e96');R(x,y-58,48,22,'#2b9348');R(x+1,y-57,46,1,'#fff');R(x+1,y-38,46,1,'#fff');txt(o.name,x+24,y-47,8,'#fff','center',false);break;
+ }
+}
+function drawSpecial(sp){
+ var x=sp.x,y=sp.y+Math.round(Math.sin(t*4)*2);
+ R(x+19,y+26,4,122-y-26,'#868e96');
+ R(x-2,y-2,46,30,'#14111f');R(x,y,42,26,'#fff9ec');R(x,y+22,42,4,'#ffd166');
+ txt(SPECIAL_DEF[sp.k][0],x+21,y+10,12,'#000','center',false);
+ txt(SPECIAL_DEF[sp.k][1],x+21,y+24,6,'#14111f','center',false);
+ if(Math.floor(t*3)%2)txt('แตะ!',x+21,y-9,8,'#ffd166');
+}
+function drawCar(x,y,key,withPeople){
+ var spr=carSpr(key);var wf=Math.floor(scrollX/6)%2;
+ D(spr,x,y);
+ if(withPeople){
+  var b=Math.floor(t*6)%2;
+  ctx.save();ctx.beginPath();ctx.rect(x+20,y+4,14,8);ctx.clip();D(HEAD_G,x+22,y+4+(b?1:0));ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(x+36,y+4,16,8);ctx.clip();D(HEAD_U,x+38,y+4+(b?0:1));ctx.restore();
+  R(x+30,y+5,2,2,'rgba(255,255,255,.6)');R(x+48,y+5,2,2,'rgba(255,255,255,.6)');
+ }
+ D(WHEEL[wf],x+6,y+18);D(WHEEL[wf],x+42,y+18);
+}
+function drawBubble(){
+ if(!bubble)return;var bx,by;var cy=CAR_Y-Math.round(carBump);
+ if(bubble.who==='g'){bx=CAR_X+28;by=cy-14;}else if(bubble.who==='u'){bx=CAR_X+46;by=cy-14;}else{bx=CAR_X+36;by=cy-26;}
+ if(S.set.pet==='none'&&bubble.who==='p')return;
+ ctx.font='600 8px '+FONT;var w=Math.ceil(ctx.measureText(bubble.s).width)+12;var x0=Math.max(4,Math.min(W-w-4,bx-w/2)),y0=by-22;
+ R(x0,y0,w,16,'#14111f');R(x0+1,y0+1,w-2,14,bubble.who==='g'?'#ffe3ee':bubble.who==='u'?'#e7f0ff':'#fff9ec');
+ R(bx-2,y0+16,4,2,'#14111f');R(bx-1,y0+18,2,2,'#14111f');
+ txt(bubble.s,x0+w/2,y0+8,8,'#14111f','center',false);
+}
+function render(){
+ var b=biome(),i;var T=S.trip;
+ ctx.save();
+ if(shake>0)ctx.translate(Math.round(rand(-2,2)),Math.round(rand(-2,2)));
+ // sky (stepped bands)
+ var sc=skyCols(),night=isNight();
+ R(0,0,W,26,sc[0]);R(0,26,W,26,sc[1]);R(0,52,W,26,sc[2]);R(0,78,W,40,sc[3]);
+ if(night){for(i=0;i<24;i++){if((Math.floor(t*2)+i)%7)R((i*53+17)%W,(i*29+7)%70,1+(i%3===0),1+(i%3===0),'#fff9ec');}R(262,14,14,14,'#fff3bf');R(266,14,10,10,sc[0]);}
+ else{var hr=new Date().getHours();var sx=40+Math.max(0,Math.min(1,(hr-6)/12))*240,sy=40-Math.sin(Math.max(0,Math.min(1,(hr-6)/12))*Math.PI)*28;R(sx-6,sy-8,12,16,'#ffe066');R(sx-8,sy-6,16,12,'#ffe066');R(sx-4,sy-6,8,4,'#fff9c4');}
+ for(i=0;i<clouds.length;i++)D(SPR.cloud,clouds[i].x,clouds[i].y,2);
+ // far
+ var far=FAR[b],fo=Math.floor((scrollX*0.08)%320);D(far,-fo,44,1);D(far,320-fo,44,1);
+ // ground band
+ var gc=GROUND[b];R(0,104,W,20,gc[0]);
+ var go=Math.floor((scrollX*0.55)%24);for(i=-1;i<15;i++)R(i*24-go,108+(i%2)*6,10,2,gc[1]);
+ if(b==='sea'){R(0,98,W,6,'#4dabf7');var wv=Math.floor(t*3)%2;for(i=0;i<20;i++)R(i*16+(wv?4:0)-go%16,100,6,2,'#e7f5ff');}
+ // mid
+ for(i=0;i<objs.length;i++)drawObj(objs[i]);
+ for(i=0;i<specials.length;i++)drawSpecial(specials[i]);
+ // road
+ R(0,124,W,44,'#3d3b4f');R(0,124,W,2,'#e9ecef');R(0,164,W,2,'#e9ecef');
+ var dash=Math.floor(scrollX%32);for(i=-1;i<12;i++)R(i*32-dash,144,16,2,'#ffd43b');
+ // traffic (far lane, facing left)
+ for(i=0;i<traffic.length;i++){var tc=traffic[i];D(carFlip(tc.c),tc.x,104);var wf2=Math.floor(t*10)%2;D(WHEEL[wf2],tc.x+8,122);D(WHEEL[wf2],tc.x+44,122);}
+ // jam cars
+ if(jam){for(i=0;i<jam.cars.length;i++){var jc=jam.cars[i];drawCar(jc.x+Math.round(Math.sin(t*20+i)*0.6),CAR_Y,jc.c,false);if(Math.floor(t*4+i)%2)R(jc.x+2,CAR_Y+16,4,4,'#ff4d6d');}}
+ // our car
+ var cy=CAR_Y-Math.round(carBump)+(speedKmh>60&&Math.floor(t*20)%2?1:0);
+ if(mode==='arrived'){D(SPR.manU,CAR_X+74,CAR_Y+6+(Math.floor(t*3)%2?-2:0));D(SPR.manG,CAR_X+94,CAR_Y+6+(Math.floor(t*3+1)%2?-2:0));if(Math.floor(t*2)%2)txt('♥',CAR_X+92,CAR_Y-4,12,'#ff70a6');}
+ drawCar(CAR_X,cy,S.set.car,mode!=='arrived');
+ if(S.set.pet!=='none'&&PETS[S.set.pet]){var pb=Math.floor(t*4)%2;D(PETS[S.set.pet],CAR_X+26,cy-14+pb);}
+ // mood emote
+ if(T.mood<25&&Math.floor(t*2)%2)txt('💢',CAR_X+20,cy-6,10,'#ff4d6d',false,false);
+ if(buffCoffee>0&&Math.floor(t*3)%2)txt('⚡',CAR_X+54,cy-4,9,'#ffd43b','center',false);
+ // foreground
+ R(0,166,W,14,gc[0]);var fg=Math.floor((scrollX*1.2)%40);for(i=-1;i<10;i++){R(i*40-fg+6,168,4,4,gc[1]);R(i*40-fg+24,174,6,2,gc[1]);}
+ // speed lines
+ if(combo>20&&mode==='drive'){for(i=0;i<6;i++){var ly=40+((i*37+Math.floor(t*60))%110);R((W-((t*600+i*97)%(W+60))),ly,30+i*3,1,'rgba(255,255,255,.6)');}}
+ // items
+ for(i=0;i<items.length;i++){var it=items[i],iy=it.y+Math.round(Math.sin(it.ph)*3);
+  if(it.k==='coin')D(SPR.coin[Math.floor(it.ph)%2],it.x,iy);else D(SPR[it.k],it.x,iy,it.big?3:2);
+  if(it.k==='durian'&&Math.floor(t*6)%2){R(it.x-2,iy-2,2,2,'#fff');R(it.x+24,iy+20,2,2,'#fff');}}
+ // night overlay + headlights
+ if(night){ctx.fillStyle='rgba(8,10,40,0.38)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(255,236,150,0.25)';ctx.beginPath();ctx.moveTo(CAR_X+64,cy+16);ctx.lineTo(CAR_X+170,cy+6);ctx.lineTo(CAR_X+170,cy+40);ctx.closePath();ctx.fill();R(CAR_X+62,cy+16,3,3,'#fff3bf');}
+ // rain
+ if(rain>0){ctx.fillStyle='rgba(200,220,255,.7)';for(i=0;i<50;i++){var rx=(i*41+t*90)%(W+20)-10,ry=(i*67+t*320)%H;ctx.fillRect(Math.round(rx),Math.round(ry),1,5);}ctx.fillStyle='rgba(40,60,100,.18)';ctx.fillRect(0,0,W,H);}
+ // particles & floats
+ for(i=0;i<parts.length;i++){var p=parts[i];R(p.x,p.y,p.s,p.s,p.c);}
+ for(i=0;i<floats.length;i++){var f=floats[i];ctx.globalAlpha=Math.min(1,f.t*2);txt(f.s,f.x,f.y,f.size,f.c);ctx.globalAlpha=1;}
+ drawBubble();
+ // HUD on canvas
+ if(mode!=='arrived'){
+  var cm=comboMax();R(6,6,64,8,'#14111f');R(7,7,Math.round(62*combo/cm),6,combo>=cm?'#ff4d6d':'#ff922b');
+  txt('🔥 x'+comboMul().toFixed(1),8,22,8,'#ffd166','left');
+  if(gpsMode()){var gs=gps.err?('📍 '+gps.err):!gps.fixAt?'📍 กำลังหา GPS...':gps.off>25?'📍 อยู่นอกเส้นทาง':(speedKmh<3?'📍 จอดพัก 🅿️':'📍 '+Math.round(speedKmh)+' กม./ชม.');txt(gs,W-6,10,9,gps.err||gps.off>25?'#ffa94d':'#8ce99a','right');}
+  else txt(Math.round(speedKmh)+' กม./ชม.',W-6,10,9,'#fff','right');
+  var by2=34;if(buffCoffee>0){txt('☕ แรง x2  '+Math.ceil(buffCoffee)+'s',8,by2,7,'#4ecdc4','left');by2+=11;}
+  if(buffFuel>0){txt('⛽ ครูซ x2  '+Math.ceil(buffFuel)+'s',8,by2,7,'#4ecdc4','left');by2+=11;}
+  if(rain>0)txt('🌧️ '+Math.ceil(rain)+'s',8,by2,7,'#a5d8ff','left');
+ }
+ // mode overlays
+ if(mode==='jam'&&jam){R(80,30,160,30,'rgba(20,17,31,.85)');txt('รถติด! จิ้มรัวๆ  '+jam.n+' / '+jam.need,160,40,9,'#ffd166');R(90,50,140,5,'#3b3355');R(90,50,Math.round(140*Math.max(0,jam.t)/9),5,'#ff4d6d');}
+ if(mode==='photo'&&photo){
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,W,H);
+  var c1='#fff';R(40,20,20,3,c1);R(40,20,3,20,c1);R(260,20,20,3,c1);R(277,20,3,20,c1);R(40,140,3,20,c1);R(40,157,20,3,c1);R(277,140,3,20,c1);R(260,157,20,3,c1);
+  R(70,164,180,10,'#14111f');R(71,165,178,8,'#495057');R(148,165,24,8,'#ffd166');R(156,165,8,8,'#ff4d6d');
+  var mx=160+Math.sin(photo.mt*Math.PI)*86;R(mx-2,160,4,18,'#fff');
+  txt('📸 '+(photo.res.length+1>3?3:photo.res.length+1)+'/3  แตะตอนเข็มอยู่ตรงกลาง!',160,152,8,'#fff');
+  if(photo.fl>0){ctx.fillStyle='rgba(255,255,255,'+(photo.fl*4)+')';ctx.fillRect(0,0,W,H);}
+ }
+ if(banner){var ba=Math.min(1,(4.5-Math.min(4.5,banner.t))*4,banner.t*2);var byy=Math.round(-40+ba*84);R(50,byy-2,220,38,'#14111f');R(52,byy,216,34,'#2b9348');R(52,byy,216,2,'#fff');R(52,byy+32,216,2,'#fff');txt(banner.a,160,byy+11,11,'#fff');txt(banner.b,160,byy+25,7,'#ffe066','center',false);}
+ ctx.restore();
+}
+
+/* ================= HUD (DOM) ================= */
+var dotsBuilt=false;
+function buildDots(){buildRoute();var h='';for(var i=0;i<RT.length;i++)h+='<div class="dot" id="dot'+i+'" style="left:'+(RT[i].km/TRIP_KM*100)+'%"></div>';$('routeDots').innerHTML=h;dotsBuilt=true;}
+function updHud(){
+ var T=S.trip;if(!dotsBuilt)buildDots();
+ $('coins').textContent=fmt(T.coins);$('stars').textContent=S.trips;
+ var pc=T.km/TRIP_KM*100;$('routeFill').style.width=pc+'%';$('routeCar').style.left=pc+'%';
+ for(var i=0;i<RT.length;i++){var d=$('dot'+i);var on=i<=T.cp;if(d.className!==(on?'dot on':'dot'))d.className=on?'dot on':'dot';}
+ var nx=RT[Math.min(T.cp+1,RT.length-1)];
+ $('routeLbl').textContent=T.arrived?'🎉 ถึง'+destName()+' แล้ว!  ('+fmtTime(T.time)+')':((dirN()?'🏠 ':'')+nx.ic+' '+nx.name+' อีก '+Math.max(0,nx.km-T.km).toFixed(1)+' กม.  •  รวม '+T.km.toFixed(1)+'/'+TRIP_KM);
+ var m=T.mood;$('moodBar').style.width=m+'%';$('moodBar').style.background=m>=70?'#ff70a6':m>=35?'#ffd166':'#868e96';
+ $('moodIc').textContent=m>=70?'😍':m>=35?'🙂':m>=15?'😤':'😭';
+ var canUp=false;for(var j=0;j<UPS.length;j++){var u=UPS[j];if(T.up[u.id]<u.max&&T.coins>=upCost(u))canUp=true;}
+ $('bdUp').className='badge'+(canUp?' on':'');$('bdSouv').className='badge'+(T.coins>=gachaCost()&&souvCount()<SOUV.length?' on':'');
+ $('bdAch').textContent=S.ach.length;$('bdAch').className='badge on';
+ if(curPanel==='up')refreshUp();
+}
+
+/* ================= ACHIEVEMENTS & TOAST ================= */
+var toastQ=[],toastBusy=false;
+function toast(s){toastQ.push(s);if(!toastBusy)nextToast();}
+function nextToast(){var s=toastQ.shift();if(!s){toastBusy=false;return;}toastBusy=true;var e=$('toast');e.textContent=s;e.className='show';setTimeout(function(){e.className='';setTimeout(nextToast,350);},2300);}
+function checkAch(){
+ for(var i=0;i<ACH.length;i++){var a=ACH[i];if(S.ach.indexOf(a[0])<0&&a[4](S)){S.ach.push(a[0]);toast('🏆 ปลดล็อก: '+a[1]+' '+nm(a[2]));sfx('ach');burst(160,30,null,20);
+   for(var k in CARS){if(k!=='red'&&CARS[k].ok(S)&&!S['carMsg_'+k]){S['carMsg_'+k]=1;toast('🚗 ปลดล็อกสีรถใหม่: '+CARS[k].nm+' (ไปที่ ⚙️)');}}}}
+}
+
+/* ================= MODAL / PANELS ================= */
+var curPanel=null;
+function modalOpen(){return curPanel!==null;}
+function openModal(title,html,id){$('mTitle').innerHTML=title;$('mBody').innerHTML=html;$('modal').className='open';curPanel=id||'x';$('mBody').scrollTop=0;}
+function closeModal(){$('modal').className='';curPanel=null;}
+$('mClose').onclick=function(){sfx('boop');closeModal();};
+$('modal').addEventListener('click',function(e){if(e.target.id==='modal')closeModal();});
+
+function openUp(){openModal('🔧 อัปเกรดรถ','<div id="upList"></div><div class="center" style="font-size:13px;color:#b8aed1;margin-top:6px">อัปเกรดจะรีเซ็ตเมื่อเริ่มทริปใหม่ แต่จะได้ ⭐ โบนัสถาวรแทน</div>','up');refreshUp(true);}
+var upSig='';
+function refreshUp(force){
+ var T=S.trip,sig='',h='',i;for(i=0;i<UPS.length;i++){var u=UPS[i];sig+=T.up[u.id]+(T.coins>=upCost(u)?'y':'n');}
+ if(!force&&sig===upSig)return;upSig=sig;
+ for(i=0;i<UPS.length;i++){var u2=UPS[i],lv=T.up[u2.id],c=upCost(u2),mx=lv>=u2.max;
+  h+='<div class="row"><div class="ic">'+u2.ic+'</div><div class="info"><div class="nm">'+u2.nm+'<span class="lv">Lv.'+lv+'</span></div><div class="ds">'+(gpsMode()&&u2.id==='engine'?'จิ้ม 1 ทีได้เหรียญเพิ่ม +35%':gpsMode()&&u2.id==='cruise'?'ได้เหรียญจากระยะทางจริงเพิ่ม +30%':u2.ds)+'</div></div>'+
+   '<button class="btn gold buy" data-up="'+u2.id+'" '+((mx||T.coins<c)?'disabled':'')+'>'+(mx?'MAX':'🪙 '+fmt(c))+'</button></div>';}
+ var el=$('upList');if(el)el.innerHTML=h;
+}
+$('mBody').addEventListener('click',function(e){
+ var b=e.target;while(b&&b!==this&&!b.getAttribute('data-up')&&!b.getAttribute('data-act'))b=b.parentNode;
+ if(!b||b===this)return;
+ var up=b.getAttribute('data-up');
+ if(up){for(var i=0;i<UPS.length;i++){var u=UPS[i];if(u.id===up){var c=upCost(u);if(S.trip.coins>=c&&S.trip.up[u.id]<u.max){S.trip.coins-=c;S.trip.up[u.id]++;sfx('buy');say('u',pick(['เครื่องดีขึ้นแล้ว','ซิ่งได้','เยี่ยม']));refreshUp(true);updHud();save();}}}return;}
+ var act=b.getAttribute('data-act'),arg=b.getAttribute('data-arg');
+ if(ACTS[act])ACTS[act](arg,b);
+});
+
+var ACTS={
+ gas:function(k){
+  S.stats.gas++;var m=coinMul();
+  if(k==='coffee'){buffCoffee+=60;S.stats.coffee++;say('u','...ขมดี');toast('☕ คาเฟอีนเต็ม! จิ้มแรง x2 นาน 60 วิ');}
+  else if(k==='wc'){addMood(40);S.stats.wc++;say('g','สบายตัวแล้ว~');toast('🚻 โล่งงง! อารมณ์ +40');}
+  else if(k==='snack'){var v=Math.ceil(60*m);addCoins(v);addMood(15);say('g','ขนมมม ♥');toast('🍢 ได้ขนม +'+fmt(v)+' 🪙  อารมณ์ +15');}
+  else if(k==='fuel'){buffFuel+=90;say('u','เต็มถัง');toast('⛽ เติมเต็มถัง! รถวิ่งเอง x2 นาน 90 วิ');}
+  sfx('buy');closeModal();save();
+ },
+ card:function(){openCard(false);},
+ cardDone:function(){S.stats.cards++;var v=Math.ceil(25*coinMul());addCoins(v);addMood(12);sfx('heart');toast('💞 ตอบแล้ว! +'+fmt(v)+' 🪙  อารมณ์ +12');openCard(false);},
+ roll:function(){gachaRoll(false);},
+ newTrip:function(d){newTrip(d);},
+ tog:function(k){S.set[k]=!S.set[k];if(k==='eco')fit();if(k==='music'&&S.set.music){audioInit();mNext=0;}sfx('boop');save();openSet();},
+ car:function(k){if(CARS[k].ok(S)){S.set.car=k;sfx('buy');save();openSet();}else{sfx('bad');toast('🔒 ปลดล็อกโดย: '+CARS[k].hint);}},
+ pet:function(k){S.set.pet=k;S.set.petName={cat:'น้องเหมียว',dog:'น้องหมา',rabbit:'น้องต่าย',none:''}[k];sfx('pop');save();openSet();},
+ fs:function(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){try{f.call(d);}catch(e){}}closeModal();},
+ reset1:function(a,b){b.outerHTML='<button class="btn red" data-act="reset2">⚠️ แน่ใจนะ? แตะอีกครั้งเพื่อลบทุกอย่าง</button>';},
+ reset2:function(){localStorage.removeItem(SAVE_KEY);S=defState();mode='drive';items=[];specials=[];closeModal();save();toast('ล้างข้อมูลเรียบร้อย');},
+ tripReset:function(a,b){b.outerHTML='<button class="btn red" data-act="tripReset2">แตะอีกครั้งเพื่อยืนยัน</button>';},
+ tripReset2:function(){S.trip=freshTrip();mode='drive';items=[];specials=[];signFor=-1;closeModal();save();toast('🔄 เริ่มทริปนี้ใหม่ (เก็บภารกิจ/ของฝากไว้)');},
+ receipt:function(){openReceipt();},
+ logDo:function(id){doLog(id);},
+ day:function(d){S.day=+d;save();openLog();},
+ who:function(w){S.who=w;save();openLog();},
+ spin:function(k){spinWheel(k);},
+ delLog:function(id){for(var i=0;i<S.log.length;i++)if(S.log[i].id===id){S.log.splice(i,1);break;}sfx('boop');save();openLog();},
+ png:function(){savePng();},
+ gps:function(){setGps(!S.set.gps);openSet();},
+ openLog:function(){openLog(true);},
+ amt:function(v){var e=$('logAmt');if(e){var cur=parseFloat(e.value)||0;e.value=v==='0'?'':String(cur+(+v));}sfx('boop');}
+};
+
+/* ---------- real-life trip log ---------- */
+var wheelRes='';
+function noteVal(){var e=$('logNote');return e?e.value:'';}
+function openLog(reset){
+ var nv=reset?'':noteVal(),av=reset?'':amtVal(),i,h='';
+ h+='<div class="money"><span>💰 รวมทั้งทริป <b>'+baht(sumP())+'</b></span><span>Day '+S.day+': <b>'+baht(sumP(function(l){return l.d===S.day;}))+'</b></span></div>';
+ h+='<div class="logtop"><div><span class="lbl">วันที่</span>';
+ for(i=1;i<=3;i++)h+='<button class="btn sm '+(S.day===i?'pink':'')+'" data-act="day" data-arg="'+i+'">Day '+i+'</button>';
+ h+='</div><div><span class="lbl">ใครทำ/ใครจ่าย</span>';
+ [['u','🙋‍♂️ '+esc(S.set.u)],['g','🙋‍♀️ '+esc(S.set.g)],['b','👫 ทั้งคู่']].forEach(function(w){h+='<button class="btn sm '+(S.who===w[0]?'teal':'')+'" data-act="who" data-arg="'+w[0]+'">'+w[1]+'</button>';});
+ h+='</div></div><input type="text" id="logNote" maxlength="80" placeholder="📝 โน้ตสั้นๆ แนบได้ (เช่น กาแฟร้านปั๊ม / ร้านนี้อร่อย)" value="'+esc(nv)+'">'+
+  '<div class="amtrow"><span class="lbl">💸 จ่ายกี่บาท? (ไม่ใส่ก็ได้)</span><input type="number" id="logAmt" inputmode="decimal" min="0" step="any" placeholder="0" value="'+esc(av)+'"><span>฿</span>'+
+  [20,50,100,500,1000].map(function(v){return '<button class="btn sm" data-act="amt" data-arg="'+v+'">+'+v+'</button>';}).join('')+'<button class="btn sm" data-act="amt" data-arg="0">ล้าง</button></div>'+
+  '<div class="hint">ใส่ราคา → เลือก "ใครจ่าย" ด้านบน → กดปุ่มรายการ (👫 ทั้งคู่ = หารกัน)</div>';
+ h+='<div class="agrid">';
+ for(i=0;i<LOGA.length;i++){var a=LOGA[i],n=logCount(a.id);h+='<button class="btn abtn" data-act="logDo" data-arg="'+a.id+'"><div class="at"><span>'+a.ic+' '+a.nm+'</span><span class="ac">'+n+'</span></div><div class="as">'+a.sub+' • <span style="color:#4ecdc4">'+a.fx+'</span></div></button>';}
+ h+='</div><div class="wheel"><div class="wr" id="wheelRes">'+(wheelRes||'🎰 กินอะไรดี? แวะไหนดี? ให้วงล้อช่วยเลือก!')+'</div>'+
+  '<div class="flexc"><button class="btn gold" data-act="spin" data-arg="food">🍜 สุ่มของกิน</button><button class="btn teal" data-act="spin" data-arg="stop">⛽ สุ่มจุดแวะ/กิจกรรม</button></div></div>';
+ var list=S.log.filter(function(l){return l.d===S.day;});
+ h+='<div class="sec">📜 ไทม์ไลน์ความทรงจำ Day '+S.day+' ('+list.length+' รายการ)</div>';
+ if(!list.length)h+='<div class="center" style="color:#b8aed1;padding:10px">ยังไม่มีบันทึกใน Day '+S.day+' — กดปุ่มด้านบนเพื่อเริ่มเก็บโมเมนต์ได้เลย!</div>';
+ for(i=0;i<list.length;i++){var l=list[i],A=logAct(l.a);
+  h+='<div class="li"><div class="lm"><span>'+(l.w==='u'?'🙋‍♂️':l.w==='g'?'🙋‍♀️':'👫')+' '+esc(whoName(l.w))+' • '+l.t+'</span><button class="x" data-act="delLog" data-arg="'+l.id+'">✕</button></div><div class="lmsg">'+A.ic+' '+A.nm+(l.p?' <span class="lp">💸 '+baht(l.p)+'</span>':'')+'</div>'+(l.n?'<div class="ln">📝 "'+esc(l.n)+'"</div>':'')+'</div>';}
+ h+='<div class="flexc" style="margin-top:10px"><button class="btn teal" data-act="receipt">🧾 ใบเสร็จสรุป 3 วัน</button></div>';
+ var st=$('mBody').scrollTop,was=curPanel==='log';
+ openModal('📒 บันทึกทริปจริง (Day '+S.day+')',h,'log');if(was)$('mBody').scrollTop=st;
+}
+function logAct(id){for(var i=0;i<LOGA.length;i++)if(LOGA[i].id===id)return LOGA[i];return LOGA[0];}
+function doLog(id){
+ var A=logAct(id),note=noteVal().trim().slice(0,80),d=new Date(),amt=Math.max(0,parseFloat(amtVal())||0);
+ var hh=d.getHours(),mm=d.getMinutes();var ts=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+ S.log.unshift({id:Date.now()+'_'+Math.floor(Math.random()*1000),d:S.day,a:id,w:S.who,t:ts,n:note,p:amt});
+ // in-game reward (each action rewards at most once per 20s so the timeline stays honest)
+ var now=Date.now(),m=coinMul(),msg='';
+ if(!S.logCD[id]||now-S.logCD[id]>20000){S.logCD[id]=now;
+  if(id==='drive'){var v=Math.ceil(40*m);addCoins(v);msg='+'+fmt(v)+' 🪙';}
+  else if(id==='coffee'){buffCoffee+=45;S.stats.coffee++;msg='☕ จิ้มแรง x2 นาน 45 วิ';}
+  else if(id==='food'){addMood(25);msg='อารมณ์ +25';}
+  else if(id==='snack'){addMood(15);msg='อารมณ์ +15';}
+  else if(id==='restroom'){addMood(25);S.stats.wc++;msg='อารมณ์ +25';}
+  else if(id==='photo'){var v2=Math.ceil(25*m);addCoins(v2);msg='+'+fmt(v2)+' 🪙';}
+  else if(id==='sea'){addMood(30);msg='อารมณ์ +30';}
+  else if(id==='hotel'){var v3=Math.ceil(150*m);addCoins(v3);msg='+'+fmt(v3)+' 🪙';}
+  else if(id==='sleep'){addMood(20);msg='อารมณ์ +20';}
+  else if(id==='sing'){buffFuel+=40;msg='🎵 ครูซ x2 นาน 40 วิ';}
+  else if(id==='sweet'){addMood(40);burst(CAR_X+28,CAR_Y,'#ff70a6',16);msg='💕 อารมณ์ +40';}
+  else if(id==='shop'||id==='toll'||id==='other'){var v4=Math.ceil(30*m);addCoins(v4);msg='+'+fmt(v4)+' 🪙';}
+  else if(id==='fuel'){buffFuel+=60;msg='⛽ ครูซ x2 นาน 60 วิ';}
+  else if(id==='room'){var v5=Math.ceil(150*m);addCoins(v5);msg='+'+fmt(v5)+' 🪙';}
+ }
+ if(S.who==='u')say('u',A.u);else say('g',A.g);
+ sfx(id==='sweet'?'heart':'buy');
+ toast(A.ic+' บันทึก: '+A.nm+' ('+whoName(S.who)+')'+(amt?'  💸 '+baht(amt):'')+(msg?'  '+msg:''));
+ save();openLog(true);updHud();
+}
+function spinWheel(kind){
+ S.spins++;var arr=kind==='food'?FOOD_IDEAS:STOP_IDEAS,el=$('wheelRes'),n=0;sfx('pop');
+ var iv=setInterval(function(){n++;var p=pick(arr);if(el)el.textContent='🎰 '+p;tone(500+n*40,0.04,'square',0.03);
+  if(n>=12){clearInterval(iv);wheelRes='✨ '+p;if(el){el.textContent=wheelRes;el.className='wr reveal';}var ne=$('logNote');if(ne)ne.value=p;sfx('win');save();}},80);
+}
+function savePng(){
+ var lines=receiptLines(),c=document.createElement('canvas'),lh=30;c.width=560;c.height=120+lines.length*lh+60;var g=c.getContext('2d');
+ g.fillStyle='#fffdf7';g.fillRect(0,0,c.width,c.height);g.fillStyle='#1b1824';g.textAlign='center';
+ g.font='600 24px '+FONT;g.fillText('🧾 ใบเสร็จความทรงจำ 3 วัน',280,48);g.font='16px '+FONT;g.fillText('สระบุรี ⇄ ประจวบคีรีขันธ์',280,76);
+ g.textAlign='left';for(var i=0;i<lines.length;i++){var L=lines[i];if(L[2]){g.font='600 17px '+FONT;g.fillText(L[0],30,120+i*lh);}else{g.font='16px '+FONT;g.fillText(L[0],30,120+i*lh);g.textAlign='right';g.fillText(L[1],530,120+i*lh);g.textAlign='left';}}
+ g.textAlign='center';g.font='15px '+FONT;g.fillText('ขอบคุณที่เดินทางมาด้วยกันนะ 🌴✨',280,c.height-24);
+ var a=document.createElement('a');a.download='trip-receipt-3days.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function receiptLines(){
+ var L=[],i,d;
+ L.push(['📒 สรุปบันทึกทริปจริง','',1]);
+ L.push(['บันทึกทั้งหมด',S.log.length+' ครั้ง']);
+ for(d=1;d<=3;d++)L.push(['Day '+d,S.log.filter(function(l){return l.d===d;}).length+' รายการ']);
+ L.push(['ขับรถสะสม',logCount('drive')+' ชม.']);
+ L.push(['กาแฟ / ของกิน / ขนม',logCount('coffee')+' / '+logCount('food')+' / '+logCount('snack')]);
+ L.push(['ห้องน้ำ / รูปถ่าย',logCount('restroom')+' / '+logCount('photo')]);
+ L.push(['วงล้อสุ่ม',S.spins+' ครั้ง']);
+ ['u','g'].forEach(function(w){
+  L.push(['👤 '+whoName(w)+' ทำอะไรไปบ้าง','',1]);
+  var any=false;for(i=0;i<LOGA.length;i++){var n=logCount(LOGA[i].id,w);if(n){any=true;L.push([LOGA[i].ic+' '+LOGA[i].nm,n+' ครั้ง']);}}
+  if(!any)L.push(['(ยังไม่มีบันทึก)','']);
+ });
+ var tot=sumP();
+ L.push(['💸 ค่าใช้จ่ายทริปนี้','',1]);
+ L.push(['รวมทั้งหมด',baht(tot)]);
+ if(tot>0){
+  for(d=1;d<=3;d++){(function(dd){var v=sumP(function(l){return l.d===dd;});if(v)L.push(['  Day '+dd,baht(v)]);})(d);}
+  for(i=0;i<LOGA.length;i++){(function(a){var v=sumP(function(l){return l.a===a.id;});if(v)L.push(['  '+a.ic+' '+a.nm,baht(v)]);})(LOGA[i]);}
+  var pu=sumP(function(l){return l.w==='u';}),pg=sumP(function(l){return l.w==='g';}),pb=sumP(function(l){return l.w==='b';});
+  L.push(['👛 ใครจ่ายเท่าไหร่','',1]);
+  L.push([S.set.u+' จ่าย',baht(pu)]);L.push([S.set.g+' จ่าย',baht(pg)]);if(pb)L.push(['จ่ายร่วม (หารกัน)',baht(pb)]);
+  L.push(['ถ้าหารครึ่ง ตกคนละ',baht(tot/2)]);
+  var diff=(pu-pg)/2;
+  if(Math.abs(diff)>=1)L.push([(diff>0?S.set.g+' ต้องโอนให้ '+S.set.u:S.set.u+' ต้องโอนให้ '+S.set.g),baht(Math.abs(diff))]);
+  else L.push(['สรุป','จ่ายเท่ากันแล้ว 👍']);
+ }
+ L.push(['🎮 ในเกม','',1]);
+ L.push(['ระยะทางในเกม',S.trip.km.toFixed(1)+' / '+TRIP_KM+' กม.']);
+ L.push(['จิ้มรวม',fmt(S.stats.taps)+' ครั้ง']);
+ L.push(['ดวลนิ้ว ('+S.set.u+' : '+S.set.g+')',S.stats.duelU+' : '+S.stats.duelG]);
+ L.push(['การ์ดคำถามที่ตอบ',S.stats.cards+' ใบ']);
+ L.push(['ของฝาก / ภารกิจ',souvCount()+'/'+SOUV.length+'  •  '+S.ach.length+'/'+ACH.length]);
+ return L;
+}
+
+function setGps(on,quiet){
+ S.set.gps=!!on;save();
+ if(on){if(gpsStart()){if(!quiet)toast('📍 เปิดโหมด GPS — รถในเกมจะวิ่งตามตำแหน่งจริง');}else{S.set.gps=false;toast('📍 '+gps.err);}}
+ else{gpsStop();if(!quiet)toast('👆 กลับเป็นโหมดจิ้มขับเอง');}
+ combo=0;tapRate=0;
+}
+function gpsStatus(){
+ if(!S.set.gps)return 'ปิดอยู่: จิ้มเพื่อขับ (ความเร็วในเกม)';
+ if(gps.err)return '⚠️ '+gps.err;
+ if(!gps.fixAt)return 'กำลังหาสัญญาณ GPS...';
+ if(gps.off>25)return 'อยู่ห่างเส้นทาง '+gps.off.toFixed(0)+' กม. (รอเข้าเส้นทาง)';
+ return 'ตำแหน่งในเส้นทาง: '+gps.proj.toFixed(1)+' กม. • ความแม่น ±'+Math.round(gps.acc)+' ม.';
+}
+
+function openGas(){
+ openModal('⛽ แวะปั๊ม! เลือก 1 อย่าง',
+  '<button class="btn choice" data-act="gas" data-arg="coffee">☕ ซื้อกาแฟ<small>คาเฟอีน: จิ้มแรง x2 นาน 60 วินาที</small></button>'+
+  '<button class="btn choice" data-act="gas" data-arg="wc">🚻 เข้าห้องน้ำ<small>'+S.set.g+'อารมณ์ดีขึ้น +40</small></button>'+
+  '<button class="btn choice" data-act="gas" data-arg="snack">🍢 ซื้อขนม<small>ได้เหรียญ + อารมณ์ +15</small></button>'+
+  '<button class="btn choice" data-act="gas" data-arg="fuel">⛽ เติมน้ำมันเต็มถัง<small>รถวิ่งเองเร็ว x2 นาน 90 วินาที</small></button>'+
+  '<div class="center"><button class="btn pink sm" data-act="openLog">📒 แวะปั๊มจริงด้วย? ไปบันทึกเลย</button></div>','gas');
+}
+var cardIdx=-1,cardShown=0;
+function openCard(fromEvent){
+ var pool=[],i;for(i=0;i<CARDS.length;i++)if(!S.cardsSeen[i])pool.push(i);
+ if(!pool.length){S.cardsSeen={};for(i=0;i<CARDS.length;i++)pool.push(i);}
+ cardIdx=pick(pool);S.cardsSeen[cardIdx]=1;cardShown=Date.now();
+ openModal('💌 การ์ดคำถามคู่รัก',
+  '<div class="card"><div class="n">ใบที่ '+(cardIdx+1)+' / '+CARDS.length+' • ผลัดกันตอบนะ!</div>'+CARDS[cardIdx]+'</div>'+
+  '<div class="flexc"><button class="btn pink" data-act="cardDone">💞 ตอบกันแล้ว! (+เหรียญ)</button><button class="btn" data-act="card">🔀 ขอใบอื่น</button></div>'+
+  '<div class="center" style="font-size:13px;color:#b8aed1;margin-top:8px">ตอบไปแล้ว '+S.stats.cards+' ใบ</div>','card');
+}
+function openSouv(free){
+ var h='<div class="center"><div class="gacha" id="gBox">🎁</div><div id="gRes" style="min-height:26px;font-weight:600;font-size:18px"></div>'+
+  '<button class="btn gold" data-act="roll" style="font-size:19px;margin:8px 0 4px">'+(free?'🎁 สุ่มฟรี 1 ครั้ง!':'🎲 สุ่มของฝาก 🪙 '+fmt(gachaCost()))+'</button>'+
+  '<div style="font-size:13px;color:#b8aed1">ได้ซ้ำจะได้เหรียญคืนครึ่งนึง • สะสมแล้ว '+souvCount()+'/'+SOUV.length+'</div></div><div class="sec">🧳 คอลเลกชันของฝาก</div><div class="grid g4">';
+ for(var i=0;i<SOUV.length;i++){var s=SOUV[i],on=S.souv[i];h+='<div class="cell'+(on?' on':'')+'"><div class="e">'+(on?s[0]:'❔')+'</div><div class="t">'+(on?s[1]:'???')+'</div><div class="d" style="color:'+RARE_C[s[2]]+'">'+RARE[s[2]]+'</div></div>';}
+ openModal('🎁 ร้านของฝาก',h+'</div>','souv');gFree=!!free;
+}
+var gFree=false,gBusy=false;
+function gachaRoll(forceFree){
+ if(gBusy)return;var free=forceFree||gFree,cost=gachaCost();
+ if(!free&&S.trip.coins<cost){sfx('bad');toast('🪙 เหรียญยังไม่พอ ต้องใช้ '+fmt(cost));return;}
+ if(curPanel!=='souv')openSouv(free);
+ if(!free)S.trip.coins-=cost;gFree=false;gBusy=true;S.stats.gacha++;
+ var tot=0,i;for(i=0;i<SOUV.length;i++)tot+=RARE_W[SOUV[i][2]];var r=Math.random()*tot;for(i=0;i<SOUV.length;i++){r-=RARE_W[SOUV[i][2]];if(r<=0)break;}
+ var idx=Math.min(i,SOUV.length-1),s=SOUV[idx];
+ var box=$('gBox');if(box){box.className='gacha shake';box.textContent='🎁';}
+ sfx('pop');setTimeout(function(){sfx('pop');},250);setTimeout(function(){sfx('pop');},500);
+ setTimeout(function(){
+  gBusy=false;var dup=!!S.souv[idx],msg;
+  if(dup){var back=Math.ceil(cost*0.5);addCoins(back);msg='ซ้ำ! '+s[0]+' '+s[1]+' → คืน 🪙 '+fmt(back);sfx('coin');}
+  else{S.souv[idx]=1;msg='✨ ได้ '+s[0]+' '+s[1]+' ('+RARE[s[2]]+')';sfx(s[2]?'win':'buy');say('g',s[2]?'ว้าวววว!':'น่ารักอ่ะ~');}
+  save();openSouv(false);var b2=$('gBox'),rs=$('gRes');if(b2){b2.className='gacha reveal';b2.textContent=s[0];}if(rs){rs.textContent=msg;rs.style.color=RARE_C[s[2]];}
+ },850);
+}
+function openAch(){
+ var h='<div class="sec" style="margin-top:0">📍 สแตมป์เส้นทาง</div><div class="grid g4">';
+ for(var i=0;i<CPS.length;i++){var c=CPS[i],on=S.stamps[c.name]||i===0;h+='<div class="cell'+(on?' on':'')+'"><div class="e">'+(on?c.ic:'❔')+'</div><div class="t">'+c.name+'</div><div class="d">'+c.km+' กม.</div></div>';}
+ h+='</div><div class="sec">🏆 ภารกิจ ('+S.ach.length+'/'+ACH.length+')</div><div class="grid">';
+ for(var j=0;j<ACH.length;j++){var a=ACH[j],ok=S.ach.indexOf(a[0])>=0;h+='<div class="cell'+(ok?' on':'')+'"><div class="t">'+(ok?a[1]:'🔒')+' '+nm(a[2])+'</div><div class="d">'+nm(a[3])+'</div></div>';}
+ var st=S.stats;
+ h+='</div><div class="sec">📊 สถิติรวม</div><div class="receipt" style="background:#171224;color:#fff9ec;border-color:#473d66">'+
+  rr('เวลาเล่นรวม',fmtTime(st.play))+rr('จิ้มทั้งหมด',fmt(st.taps)+' ครั้ง')+rr('ระยะทางรวม',fmt(st.km)+' กม.')+rr('เหรียญที่หาได้',fmt(st.coins))+
+  rr('ความเร็วสูงสุด',fmt(st.topSpeed)+' กม./ชม.')+rr('ดวลนิ้ว ('+S.set.u+' : '+S.set.g+')',st.duelU+' : '+st.duelG)+rr('การ์ดคำถามที่ตอบ',st.cards+' ใบ')+rr('จบทริป (ขาไป/ขากลับ)',S.trips+' รอบ • กลับถึงบ้าน '+(st.home||0)+' รอบ')+'</div>'+
+  '<div class="center"><button class="btn teal" data-act="receipt">🧾 ดูใบเสร็จทริปนี้</button></div>';
+ openModal('🏆 ภารกิจ & สแตมป์',h,'ach');
+}
+function rr(a,b){return '<div class="rr"><span>'+a+'</span><b>'+b+'</b></div>';}
+function openReceipt(){
+ var T=S.trip,st=S.stats;
+ var h='<div class="receipt"><div class="rt">🎮 ทริปในเกม<br><span style="font-size:14px;font-weight:400">'+routeName()+' • รอบที่ '+(S.trips+(T.arrived?0:1))+'</span></div>'+
+  rr('คู่เดินทาง',esc(S.set.u)+' & '+esc(S.set.g))+rr('เพื่อนร่วมทาง',S.set.pet==='none'?'-':esc(S.set.petName))+
+  rr('ระยะทาง',T.km.toFixed(1)+' / '+TRIP_KM+' กม.')+rr('เวลาทริปนี้',fmtTime(T.time))+rr('จิ้มทริปนี้',fmt(T.taps)+' ครั้ง')+
+  rr('เหรียญที่หาได้',fmt(T.earned))+rr('ของที่เก็บได้',fmt(T.items)+' ชิ้น')+rr('ของฝาก',souvCount()+' / '+SOUV.length)+
+  rr('ภารกิจ',S.ach.length+' / '+ACH.length)+rr('สกอร์ดวลนิ้ว',st.duelU+' : '+st.duelG)+
+  '</div>';
+ var RL=receiptLines(),r3='<div class="receipt"><div class="rt">🧾 ใบเสร็จความทรงจำ 3 วัน</div>';
+ for(var i=0;i<RL.length;i++){if(RL[i][2])r3+='<div style="font-weight:600;margin-top:8px;border-bottom:1px dashed #1b1824">'+esc(RL[i][0])+'</div>';else r3+=rr(esc(RL[i][0]),esc(RL[i][1]));}
+ r3+='<div style="border-top:2px dashed #1b1824;margin-top:8px;padding-top:8px;text-align:center">ขอบคุณที่เดินทางมาด้วยกันนะ 🌴✨</div></div>';
+ h=r3+h+'<div class="flexc" style="margin-bottom:8px"><button class="btn teal" data-act="png">💾 บันทึกรูปใบเสร็จ (PNG)</button><button class="btn" data-act="openLog">📒 ไปที่บันทึกทริป</button></div>';
+ if(T.arrived)h+='<div class="center"><div class="flexc">'+(dirN()?
+  '<button class="btn gold" data-act="newTrip" data-arg="S" style="font-size:19px">🌴 ไปประจวบฯ อีกรอบ!</button><button class="btn" data-act="newTrip" data-arg="N">🔁 ขากลับซ้ำ</button>':
+  '<button class="btn gold" data-act="newTrip" data-arg="N" style="font-size:19px">🏠 เริ่มขากลับ ประจวบฯ ➜ สระบุรี</button><button class="btn" data-act="newTrip" data-arg="S">🔁 ลงใต้อีกรอบ</button>')+'</div><div style="font-size:13px;color:#b8aed1;margin-top:6px">ได้ ⭐ โบนัสถาวรทุกทริป • ดาวแต่ละดวง: รถเร็วขึ้น +25% • เหรียญ +50%</div></div>';
+ openModal(T.arrived?'🎉 ถึง'+destName()+' แล้ว!':'🧾 ใบเสร็จทริป',h,'receipt');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function openSet(){
+ var s=S.set,h='';
+ function tg(k,lbl){return '<div class="set"><span>'+lbl+'</span><button class="btn tog '+(s[k]?'teal':'')+'" data-act="tog" data-arg="'+k+'">'+(s[k]?'เปิด':'ปิด')+'</button></div>';}
+ h+='<div class="set"><span>📍 โหมด GPS (รถในเกมวิ่งตามรถจริง)<br><small style="color:#b8aed1">'+gpsStatus()+'</small></span><button class="btn tog '+(s.gps?'teal':'')+'" data-act="gps">'+(s.gps?'เปิด':'ปิด')+'</button></div>';
+ h+=tg('sfx','🔊 เสียงเอฟเฟกต์')+tg('music','🎵 เพลง 8-bit')+tg('eco','🔋 โหมดประหยัดแบต (แท็บเล็ตเก่า)');
+ h+='<div class="set"><span>🙋‍♂️ ชื่อคนขับ</span><input type="text" id="inU" maxlength="12" value="'+esc(s.u)+'"></div>';
+ h+='<div class="set"><span>🙋‍♀️ ชื่อคนนั่งข้าง</span><input type="text" id="inG" maxlength="12" value="'+esc(s.g)+'"></div>';
+ h+='<div class="set"><span>🐾 สัตว์เลี้ยงบนหลังคา</span><span>';
+ [['cat','🐱'],['dog','🐶'],['rabbit','🐰'],['none','✖️']].forEach(function(p){h+='<button class="btn '+(s.pet===p[0]?'pink':'')+'" style="margin-left:4px" data-act="pet" data-arg="'+p[0]+'">'+p[1]+'</button>';});
+ h+='</span></div>';
+ if(s.pet!=='none')h+='<div class="set"><span>🏷️ ชื่อสัตว์เลี้ยง</span><input type="text" id="inP" maxlength="12" value="'+esc(s.petName)+'"></div>';
+ h+='<div class="sec">🚗 อู่สีรถ</div><div>';
+ for(var k in CARS){var ok=CARS[k].ok(S);h+='<div class="carpick'+(s.car===k?' sel':'')+(ok?'':' lock')+'" data-act="car" data-arg="'+k+'"><canvas width="66" height="34" data-car="'+k+'"></canvas>'+(ok?CARS[k].nm:'🔒 '+CARS[k].hint)+'</div>';}
+ h+='</div><div class="sec">อื่นๆ</div><div class="flexc"><button class="btn teal" data-act="fs">⛶ เต็มจอ</button><button class="btn" data-act="receipt">🧾 ใบเสร็จ</button><button class="btn" data-act="tripReset">🔄 เริ่มทริปนี้ใหม่</button><button class="btn red" data-act="reset1">🗑️ ลบข้อมูลทั้งหมด</button></div>';
+ h+='<div class="center" style="font-size:12px;color:#b8aed1;margin-top:10px">เกมเซฟอัตโนมัติในเครื่อง • ปิดแท็บได้ รถจะวิ่งต่อเองสูงสุด 30 นาที</div>';
+ openModal('⚙️ ตั้งค่า',h,'set');
+ var cs=document.querySelectorAll('canvas[data-car]');for(var i=0;i<cs.length;i++){var g=cs[i].getContext('2d');g.imageSmoothingEnabled=false;g.webkitImageSmoothingEnabled=false;g.drawImage(carSpr(cs[i].getAttribute('data-car')),0,0,66,26);g.drawImage(WHEEL[0],6,18,16,16);g.drawImage(WHEEL[0],42,18,16,16);}
+ ['inU','inG','inP'].forEach(function(id){var e=$(id);if(!e)return;e.addEventListener('change',function(){var v=e.value.trim().slice(0,12);if(!v)return;if(id==='inU')S.set.u=v;else if(id==='inG')S.set.g=v;else S.set.petName=v;save();});});
+}
+$('bLog').onclick=function(){audioInit();sfx('boop');openLog(true);};
+$('bUp').onclick=function(){audioInit();sfx('boop');openUp();};
+$('bSouv').onclick=function(){audioInit();sfx('boop');openSouv(false);};
+$('bCard').onclick=function(){audioInit();sfx('boop');openCard(false);};
+$('bAch').onclick=function(){audioInit();sfx('boop');openAch();};
+$('bSet').onclick=function(){audioInit();sfx('boop');openSet();};
+
+/* ================= INPUT ================= */
+function toLogical(cx,cy){var r=cvRect||cv.getBoundingClientRect();return [(cx-r.left)/r.width*W,(cy-r.top)/r.height*H];}
+cv.addEventListener('touchstart',function(e){e.preventDefault();cvRect=cv.getBoundingClientRect();for(var i=0;i<e.changedTouches.length;i++){var p=toLogical(e.changedTouches[i].clientX,e.changedTouches[i].clientY);tapAt(p[0],p[1]);}},{passive:false});
+cv.addEventListener('mousedown',function(e){cvRect=cv.getBoundingClientRect();var p=toLogical(e.clientX,e.clientY);tapAt(p[0],p[1]);});
+document.addEventListener('keydown',function(e){if(e.keyCode===32&&!curPanel){e.preventDefault();tapAt(200,60);}});
+
+/* ================= LIFECYCLE ================= */
+var wakeLock=null;
+function keepAwake(){try{if(navigator.wakeLock&&!wakeLock){navigator.wakeLock.request('screen').then(function(l){wakeLock=l;l.addEventListener('release',function(){wakeLock=null;});}).catch(function(){});}}catch(e){}}
+function awayProgress(sec){
+ if(sec<10||S.trip.arrived||mode!=='drive'||gpsMode())return;sec=Math.min(sec,1800);
+ var before=S.trip.km,d=autoKmps()*sec;addKm(d);var got=S.trip.km-before;
+ if(got>0.05)toast('🚗 ระหว่างพัก รถวิ่งไปเอง '+got.toFixed(1)+' กม.');
+}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){save();}else{awayProgress((Date.now()-lastActive)/1000);lastActive=Date.now();lastFrame=0;keepAwake();if(S.set.gps&&gps.id===null)gpsStart();}
+});
+window.addEventListener('pagehide',save);
+window.addEventListener('resize',function(){setTimeout(fit,50);});
+window.addEventListener('orientationchange',function(){setTimeout(fit,200);});
+
+function loop(now){
+ var step=S.set.eco?1/30:0;
+ if(!lastFrame)lastFrame=now;var dt=(now-lastFrame)/1000;
+ if(dt>=step-0.002){lastFrame=now;dt=Math.min(dt,0.25);update(dt);render();lastActive=Date.now();}
+ requestAnimationFrame(loop);
+}
+
+/* title */
+(function(){var tc=$('titleCar').getContext('2d');tc.imageSmoothingEnabled=false;tc.webkitImageSmoothingEnabled=false;tc.drawImage(carSpr(S.set.car),0,8,66,26);tc.drawImage(WHEEL[0],6,26,16,16);tc.drawImage(WHEEL[0],42,26,16,16);if(PETS[S.set.pet])tc.drawImage(PETS[S.set.pet],26,-6,16,14);
+ var T=S.trip;if(T.km>0||S.trips>0){$('startBtn').textContent='▶ เดินทางต่อ!';$('titleInfo').textContent=routeName()+' • ทริปที่ '+(S.trips+1)+' • '+T.km.toFixed(1)+'/'+TRIP_KM+' กม. • ภารกิจ '+S.ach.length+'/'+ACH.length;}})();
+$('gpsChk').checked=!!S.set.gps;
+$('startBtn').onclick=function(){
+ audioInit();sfx('cp');keepAwake();
+ setGps($('gpsChk').checked,true);
+ $('title').style.display='none';fit();
+ var away=(Date.now()-(S.last||Date.now()))/1000;awayProgress(away);
+ if(S.trip.arrived)mode='arrived';
+ lastActive=Date.now();
+ if(S.stats.taps===0)setTimeout(function(){say('g','แตะจอเพื่อเหยียบเลย!',4);},800);
+ else say('g',pick(['ไปต่อกัน!','ลุยยย~']));
+};
+
+buildFar();fit();updHud();requestAnimationFrame(loop);
+if(location.hash==='#debug')window.__rt={S:function(){return S;},ev:function(k){if(k==='jam')startJam();else if(k==='rain'){rain=30;}else specials.push({k:k,x:200,y:68});},km:function(n){addKm(n);},coins:function(n){addCoins(n);},item:function(){spawnItem();items[items.length-1].x=200;},open:openSpecial,mode:function(){return mode;},gps:function(la,lo,spd){onGps({coords:{latitude:la,longitude:lo,accuracy:10,speed:spd/3.6}});return {km:S.trip.km,off:gps.off,proj:gps.proj};}};
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
+})();
+</script>
+</body>
+</html>
