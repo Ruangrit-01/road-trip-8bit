@@ -1,5 +1,5 @@
 // Offline cache: once the game has been opened once with internet, it works without internet.
-var CACHE = 'roadtrip8bit-v1';
+var CACHE = 'roadtrip8bit-v2';
 var CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));

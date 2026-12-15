@@ -272,12 +272,12 @@ function gpsMode(){return !!S.set.gps;}
 function biomeAt(km){return km<110?'country':km<175?'city':km<290?'salt':'sea';}
 
 var UPS=[
- {id:'engine',ic:'🔧',nm:'เครื่องแรง',ds:'จิ้ม 1 ทีวิ่งไกลขึ้น +35%',base:15,mul:1.55,max:30},
- {id:'cruise',ic:'🛞',nm:'ครูซคอนโทรล',ds:'รถวิ่งเองเร็วขึ้น +30%',base:25,mul:1.6,max:30},
- {id:'radio',ic:'📻',nm:'เพลย์ลิสต์โปรด',ds:'ได้เหรียญเพิ่ม +25%',base:40,mul:1.65,max:30},
- {id:'aircon',ic:'❄️',nm:'แอร์เย็นฉ่ำ',ds:'คุณหนูงอนช้าลง',base:30,mul:1.7,max:15},
- {id:'basket',ic:'🧺',nm:'ตะกร้าเก็บของ',ds:'ของลอยมาบ่อยขึ้น',base:50,mul:1.7,max:15},
- {id:'combo',ic:'🔥',nm:'คอมโบนาน',ds:'คอมโบสูงขึ้น & ลดช้าลง',base:60,mul:1.75,max:10}
+ {id:'engine',ic:'🔧',nm:'เครื่องแรง',ds:'จิ้ม 1 ทีวิ่งไกลขึ้น +35%',base:8,mul:1.55,max:30},
+ {id:'cruise',ic:'🛞',nm:'ครูซคอนโทรล',ds:'รถวิ่งเองเร็วขึ้น +30%',base:12,mul:1.6,max:30},
+ {id:'radio',ic:'📻',nm:'เพลย์ลิสต์โปรด',ds:'ได้เหรียญเพิ่ม +25%',base:20,mul:1.65,max:30},
+ {id:'aircon',ic:'❄️',nm:'แอร์เย็นฉ่ำ',ds:'คุณหนูงอนช้าลง',base:15,mul:1.7,max:15},
+ {id:'basket',ic:'🧺',nm:'ตะกร้าเก็บของ',ds:'ของลอยมาบ่อยขึ้น',base:25,mul:1.7,max:15},
+ {id:'combo',ic:'🔥',nm:'คอมโบนาน',ds:'คอมโบสูงขึ้น & ลดช้าลง',base:30,mul:1.75,max:10}
 ];
 
 var SOUV=[
@@ -399,7 +399,7 @@ var ACH=[
 function freshTrip(dir){return {dir:dir||'S',km:0,coins:0,up:{engine:0,cruise:0,radio:0,aircon:0,basket:0,combo:0},mood:80,cp:0,time:0,taps:0,earned:0,items:0,arrived:false,started:Date.now()};}
 function defState(){return {v:1,trip:freshTrip(),trips:0,ach:[],souv:{},stamps:{},cardsSeen:{},log:[],day:1,who:'b',spins:0,logCD:{},
  stats:{taps:0,coins:0,items:0,durian:0,coffee:0,wc:0,gas:0,jamWin:0,jamPlay:0,duels:0,duelU:0,duelG:0,cards:0,photos:0,perfect:0,pats:0,petPats:0,comboFull:0,home:0,topSpeed:0,mood100:0,moodLow:0,rain:0,night:0,play:0,gacha:0,km:0},
- set:{sfx:true,music:false,eco:false,u:'คุณลุง',g:'คุณหนู',pet:'cat',petName:'น้องเหมียว',car:'red'},last:Date.now()};}
+ set:{sfx:true,music:false,eco:false,u:'คุณลุง',g:'คุณหนู',pet:'cat',petName:'น้องเหมียว',car:'red',econ:'normal'},last:Date.now()};}
 function merge(d,s){if(!s||typeof s!=='object')return d;var k;for(k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=merge(d[k],s[k]);else d[k]=s[k];}for(k in s){if(d[k]===undefined)d[k]=s[k];}return d;}
 var S=defState();
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw)S=merge(defState(),JSON.parse(raw));}catch(e){}
@@ -420,11 +420,13 @@ function starB(){return 1+0.25*S.trips;}
 function comboMax(){return 40+10*S.trip.up.combo;}
 function comboMul(){return 1+combo/40;}
 function moodMul(){var m=S.trip.mood;return m>=70?1.5:m>=35?1:0.6;}
-function coinMul(){return (1+0.25*S.trip.up.radio)*moodMul()*(1+0.5*S.trips);}
+var ECON={easy:[1,'ง่าย (แบบเดิม)'],normal:[0.4,'ปกติ'],hard:[0.2,'ยาก (คุมงบ!)']};
+function econMul(){return (ECON[S.set.econ]||ECON.normal)[0];}
+function coinMul(){return (1+0.25*S.trip.up.radio)*moodMul()*(1+0.25*S.trips)*econMul();}
 function tapKm(){return 0.012*(1+0.35*S.trip.up.engine)*(buffCoffee>0?2:1)*comboMul()*starB();}
 function autoKmps(){return 0.014*(1+0.3*S.trip.up.cruise)*(buffFuel>0?2:1)*starB();}
 function upCost(u){return Math.floor(u.base*Math.pow(u.mul,S.trip.up[u.id]));}
-function gachaCost(){return 80+40*souvCount();}
+function gachaCost(){return 150+100*souvCount();}
 
 /* ================= AUDIO ================= */
 var AC=null,master=null,lastTapSnd=0;
@@ -603,7 +605,7 @@ var TALK={
 
 function spawnItem(){
  var r=Math.random()*100,k;
- if(r<1.2)k='durian';else if(r<9)k='bag';else if(r<17)k='coffee';else if(r<31)k='heart';else if(r<46)k=pick(['pine','mango']);else k='coin';
+ if(r<0.6)k='durian';else if(r<9)k='bag';else if(r<17)k='coffee';else if(r<31)k='heart';else if(r<46)k=pick(['pine','mango']);else k='coin';
  items.push({k:k,x:W+10,y:rand(28,96),ph:Math.random()*6,big:k==='durian'});
 }
 function collect(it){
@@ -647,7 +649,7 @@ function tapAt(x,y){
 /* ---------- events ---------- */
 var SPECIAL_DEF={gas:['⛽','แวะปั๊ม'],card:['💌','การ์ดคู่'],duel:['⚔️','ดวลนิ้ว!'],photo:['📸','จุดชมวิว'],shop:['🎁','ร้านของฝาก']};
 function triggerEvent(){
- var b=biome(),pool=[['gas',3],['card',3],['duel',2],['photo',b==='sea'?4:2],['shop',1.5],['jam',b==='city'?5:1],['rain',1]];
+ var b=biome(),pool=[['gas',3],['card',3],['duel',2],['photo',b==='sea'?4:2],['shop',0.8],['jam',b==='city'?5:1],['rain',1]];
  var tot=0,i;for(i=0;i<pool.length;i++)tot+=pool[i][1];var r=Math.random()*tot;
  for(i=0;i<pool.length;i++){r-=pool[i][1];if(r<=0)break;}
  var k=pool[Math.min(i,pool.length-1)][0];
@@ -1000,6 +1002,7 @@ var ACTS={
  delLog:function(id){for(var i=0;i<S.log.length;i++)if(S.log[i].id===id){S.log.splice(i,1);break;}sfx('boop');save();openLog();},
  png:function(){savePng();},
  gps:function(){setGps(!S.set.gps);openSet();},
+ econ:function(k){S.set.econ=k;sfx('boop');save();toast('🪙 ระดับเหรียญ: '+ECON[k][1]);openSet();},
  openLog:function(){openLog(true);},
  amt:function(v){var e=$('logAmt');if(e){var cur=parseFloat(e.value)||0;e.value=v==='0'?'':String(cur+(+v));}sfx('boop');}
 };
@@ -1144,7 +1147,7 @@ function openCard(fromEvent){
 function openSouv(free){
  var h='<div class="center"><div class="gacha" id="gBox">🎁</div><div id="gRes" style="min-height:26px;font-weight:600;font-size:18px"></div>'+
   '<button class="btn gold" data-act="roll" style="font-size:19px;margin:8px 0 4px">'+(free?'🎁 สุ่มฟรี 1 ครั้ง!':'🎲 สุ่มของฝาก 🪙 '+fmt(gachaCost()))+'</button>'+
-  '<div style="font-size:13px;color:#b8aed1">ได้ซ้ำจะได้เหรียญคืนครึ่งนึง • สะสมแล้ว '+souvCount()+'/'+SOUV.length+'</div></div><div class="sec">🧳 คอลเลกชันของฝาก</div><div class="grid g4">';
+  '<div style="font-size:13px;color:#b8aed1">ได้ซ้ำจะได้เหรียญคืน 25% • สะสมแล้ว '+souvCount()+'/'+SOUV.length+'</div></div><div class="sec">🧳 คอลเลกชันของฝาก</div><div class="grid g4">';
  for(var i=0;i<SOUV.length;i++){var s=SOUV[i],on=S.souv[i];h+='<div class="cell'+(on?' on':'')+'"><div class="e">'+(on?s[0]:'❔')+'</div><div class="t">'+(on?s[1]:'???')+'</div><div class="d" style="color:'+RARE_C[s[2]]+'">'+RARE[s[2]]+'</div></div>';}
  openModal('🎁 ร้านของฝาก',h+'</div>','souv');gFree=!!free;
 }
@@ -1160,7 +1163,7 @@ function gachaRoll(forceFree){
  sfx('pop');setTimeout(function(){sfx('pop');},250);setTimeout(function(){sfx('pop');},500);
  setTimeout(function(){
   gBusy=false;var dup=!!S.souv[idx],msg;
-  if(dup){var back=Math.ceil(cost*0.5);addCoins(back);msg='ซ้ำ! '+s[0]+' '+s[1]+' → คืน 🪙 '+fmt(back);sfx('coin');}
+  if(dup){var back=Math.ceil(cost*0.25);addCoins(back);msg='ซ้ำ! '+s[0]+' '+s[1]+' → คืน 🪙 '+fmt(back);sfx('coin');}
   else{S.souv[idx]=1;msg='✨ ได้ '+s[0]+' '+s[1]+' ('+RARE[s[2]]+')';sfx(s[2]?'win':'buy');say('g',s[2]?'ว้าวววว!':'น่ารักอ่ะ~');}
   save();openSouv(false);var b2=$('gBox'),rs=$('gRes');if(b2){b2.className='gacha reveal';b2.textContent=s[0];}if(rs){rs.textContent=msg;rs.style.color=RARE_C[s[2]];}
  },850);
@@ -1192,7 +1195,7 @@ function openReceipt(){
  h=r3+h+'<div class="flexc" style="margin-bottom:8px"><button class="btn teal" data-act="png">💾 บันทึกรูปใบเสร็จ (PNG)</button><button class="btn" data-act="openLog">📒 ไปที่บันทึกทริป</button></div>';
  if(T.arrived)h+='<div class="center"><div class="flexc">'+(dirN()?
   '<button class="btn gold" data-act="newTrip" data-arg="S" style="font-size:19px">🌴 ไปประจวบฯ อีกรอบ!</button><button class="btn" data-act="newTrip" data-arg="N">🔁 ขากลับซ้ำ</button>':
-  '<button class="btn gold" data-act="newTrip" data-arg="N" style="font-size:19px">🏠 เริ่มขากลับ ประจวบฯ ➜ สระบุรี</button><button class="btn" data-act="newTrip" data-arg="S">🔁 ลงใต้อีกรอบ</button>')+'</div><div style="font-size:13px;color:#b8aed1;margin-top:6px">ได้ ⭐ โบนัสถาวรทุกทริป • ดาวแต่ละดวง: รถเร็วขึ้น +25% • เหรียญ +50%</div></div>';
+  '<button class="btn gold" data-act="newTrip" data-arg="N" style="font-size:19px">🏠 เริ่มขากลับ ประจวบฯ ➜ สระบุรี</button><button class="btn" data-act="newTrip" data-arg="S">🔁 ลงใต้อีกรอบ</button>')+'</div><div style="font-size:13px;color:#b8aed1;margin-top:6px">ได้ ⭐ โบนัสถาวรทุกทริป • ดาวแต่ละดวง: รถเร็วขึ้น +25% • เหรียญ +25%</div></div>';
  openModal(T.arrived?'🎉 ถึง'+destName()+' แล้ว!':'🧾 ใบเสร็จทริป',h,'receipt');
 }
 function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
@@ -1200,6 +1203,9 @@ function openSet(){
  var s=S.set,h='';
  function tg(k,lbl){return '<div class="set"><span>'+lbl+'</span><button class="btn tog '+(s[k]?'teal':'')+'" data-act="tog" data-arg="'+k+'">'+(s[k]?'เปิด':'ปิด')+'</button></div>';}
  h+='<div class="set"><span>📍 โหมด GPS (รถในเกมวิ่งตามรถจริง)<br><small style="color:#b8aed1">'+gpsStatus()+'</small></span><button class="btn tog '+(s.gps?'teal':'')+'" data-act="gps">'+(s.gps?'เปิด':'ปิด')+'</button></div>';
+ h+='<div class="set"><span>🪙 ความง่ายในการได้เหรียญ<br><small style="color:#b8aed1">สุ่มของฝากครั้งต่อไป 🪙 '+fmt(gachaCost())+'</small></span><span>';
+ ['easy','normal','hard'].forEach(function(k){h+='<button class="btn sm '+((s.econ||'normal')===k?'gold':'')+'" data-act="econ" data-arg="'+k+'">'+ECON[k][1]+'</button>';});
+ h+='</span></div>';
  h+=tg('sfx','🔊 เสียงเอฟเฟกต์')+tg('music','🎵 เพลง 8-bit')+tg('eco','🔋 โหมดประหยัดแบต (แท็บเล็ตเก่า)');
  h+='<div class="set"><span>🙋‍♂️ ชื่อคนขับ</span><input type="text" id="inU" maxlength="12" value="'+esc(s.u)+'"></div>';
  h+='<div class="set"><span>🙋‍♀️ ชื่อคนนั่งข้าง</span><input type="text" id="inG" maxlength="12" value="'+esc(s.g)+'"></div>';
